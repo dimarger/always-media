@@ -1,17 +1,36 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import { COPY } from '../lib/content';
 import { scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
-const LINKS: { id: string; label: string }[] = [
+export interface HeaderLink {
+  /** id секции для скролла на текущей странице */
+  id: string;
+  label: string;
+  /** если задан — вместо скролла выполняется переход на маршрут */
+  to?: string;
+}
+
+/** Ссылки главной страницы. Work ведёт на вторую страницу /#/work. */
+const HOME_LINKS: HeaderLink[] = [
   { id: 'work', label: 'Departures' },
   { id: 'plans', label: 'Flight plan' },
   { id: 'booking', label: 'Boarding pass' },
+  { id: 'work', label: 'Work', to: '/work' },
 ];
 
-export default function Header({ settings }: { settings: SiteSettings }) {
+interface Props {
+  settings: SiteSettings;
+  links?: HeaderLink[];
+  /** Действие кнопки «Book your flight». По умолчанию — скролл к форме. */
+  onCtaClick?: () => void;
+}
+
+export default function Header({ settings, links = HOME_LINKS, onCtaClick }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -19,6 +38,9 @@ export default function Header({ settings }: { settings: SiteSettings }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  const go = (l: HeaderLink) => (l.to ? navigate(l.to) : scrollToId(l.id));
+  const book = onCtaClick ?? (() => scrollToId('booking'));
 
   return (
     <header
@@ -37,13 +59,13 @@ export default function Header({ settings }: { settings: SiteSettings }) {
           />
         </button>
         <nav className="hidden gap-8 text-sm text-ink-2 md:flex">
-          {LINKS.map((l) => (
-            <button key={l.id} type="button" className="hover:text-ink" onClick={() => scrollToId(l.id)}>
+          {links.map((l, i) => (
+            <button key={`${l.id}-${i}`} type="button" className="hover:text-ink" onClick={() => go(l)}>
               {l.label}
             </button>
           ))}
         </nav>
-        <button type="button" className="btn btn-dark btn-sm" onClick={() => scrollToId('booking')}>
+        <button type="button" className="btn btn-dark btn-sm" onClick={book}>
           {COPY.ctaLabel}
         </button>
       </div>

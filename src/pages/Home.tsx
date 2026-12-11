@@ -21,6 +21,15 @@ export default function Home() {
     document.title = 'always.media · Book your flight.';
   }, []);
 
+  // Возврат с /#/work: кнопка «Book your flight» могла выставить цель скролла
+  useEffect(() => {
+    const target = sessionStorage.getItem('am-scroll');
+    if (!target) return;
+    sessionStorage.removeItem('am-scroll');
+    const t = window.setTimeout(() => scrollToId(target), 100);
+    return () => window.clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     if (error) console.warn('[always.media] Supabase:', error);
   }, [error]);

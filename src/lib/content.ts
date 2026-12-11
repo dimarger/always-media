@@ -16,6 +16,22 @@ export const COPY = {
   booking: { tag: 'The quote', title: 'Boarding pass.' },
   boarded: 'Now boarding',
   backToTop: 'Back to the top',
+  // Вторая страница (/#/work): заголовки — из брифа, теги — из «Language»
+  positioning: { title: 'One flight through your project.' },
+  flights: { tag: 'New work', title: 'Selected flights.' },
+  process: {
+    tag: 'The package',
+    title: 'Flight plan.',
+    steps: [
+      { n: '01', name: 'Brief' },
+      { n: '02', name: 'Flight' },
+      { n: '03', name: 'Delivery' },
+    ],
+  },
+  departure: {
+    title: 'Ready for departure.',
+    items: ['Project', 'Location', 'Timeline', 'Contact'],
+  },
   // Поля посадочного талона из брендбука
   pass: {
     label: 'Boarding pass',

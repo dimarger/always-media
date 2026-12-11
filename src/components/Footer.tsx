@@ -5,7 +5,8 @@ import { instagramLink, isPlaceholder, scrollToId, whatsappLink } from '../lib/m
 import type { SiteSettings } from '../lib/types';
 
 /** CTA + футер из брендинг.html: тёмный фон, логотип, «Book your flight.» */
-export default function Footer({ settings }: { settings: SiteSettings }) {
+export default function Footer({ settings, onBookClick }: { settings: SiteSettings; onBookClick?: () => void }) {
+  const book = onBookClick ?? (() => scrollToId('booking'));
   const wa = whatsappLink(settings.contact_whatsapp);
   const ig = instagramLink(settings.contact_instagram);
   const mail = isPlaceholder(settings.contact_email) ? undefined : `mailto:${settings.contact_email}`;
@@ -33,7 +34,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <Reveal d={1}><h2 className="mt-11 text-[length:var(--fs-lead)] font-semibold">{COPY.tagline}</h2></Reveal>
         <Reveal d={2}>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <button type="button" className="btn btn-light" onClick={() => scrollToId('booking')}>{COPY.ctaLabel}</button>
+            <button type="button" className="btn btn-light" onClick={book}>{COPY.ctaLabel}</button>
             <button type="button" className="btn btn-ghost text-white" onClick={() => scrollToId('top')}>{COPY.backToTop}</button>
           </div>
         </Reveal>
