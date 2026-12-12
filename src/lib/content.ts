@@ -32,6 +32,12 @@ export const COPY = {
     title: 'Ready for departure.',
     items: ['Project', 'Location', 'Timeline', 'Contact'],
   },
+  // Страница /#/showreel (5 новых блоков)
+  showreel: { tag: 'New work', title: 'Showreel.' },
+  grade: { tag: 'Post-production', title: 'D-Log vs. Grade.' },
+  fleet: { tag: 'The fleet', title: 'Capabilities.' },
+  compliance: { tag: 'Compliance', title: 'Compliance & safety.' },
+  book: { tag: 'The quote', title: 'Book your flight.' },
   // Поля посадочного талона из брендбука
   pass: {
     label: 'Boarding pass',

@@ -11,14 +11,18 @@ export interface HeaderLink {
   label: string;
   /** если задан — вместо скролла выполняется переход на маршрут */
   to?: string;
+  /** дополнительные классы (например, скрытие на планшетах) */
+  className?: string;
 }
 
-/** Ссылки главной страницы. Work ведёт на вторую страницу /#/work. */
+/** Ссылки главной страницы. Work → /#/work, Showreel → /#/showreel. */
 const HOME_LINKS: HeaderLink[] = [
   { id: 'work', label: 'Departures' },
   { id: 'plans', label: 'Flight plan' },
   { id: 'booking', label: 'Boarding pass' },
   { id: 'work', label: 'Work', to: '/work' },
+  // На 768–1023px пять ссылок не помещаются рядом с логотипом и кнопкой
+  { id: 'top', label: 'Showreel', to: '/showreel', className: 'hidden lg:inline-block' },
 ];
 
 interface Props {
@@ -60,7 +64,7 @@ export default function Header({ settings, links = HOME_LINKS, onCtaClick }: Pro
         </button>
         <nav className="hidden gap-8 text-sm text-ink-2 md:flex">
           {links.map((l, i) => (
-            <button key={`${l.id}-${i}`} type="button" className="hover:text-ink" onClick={() => go(l)}>
+            <button key={`${l.id}-${i}`} type="button" className={`hover:text-ink ${l.className ?? ''}`} onClick={() => go(l)}>
               {l.label}
             </button>
           ))}

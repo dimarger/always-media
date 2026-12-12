@@ -12,6 +12,7 @@ import type { Project } from '../lib/types';
 
 const WORK_LINKS: HeaderLink[] = [
   { id: 'work', label: 'Work' },
+  { id: 'top', label: 'Showreel', to: '/showreel' },
   { id: 'flightplan', label: 'Flight plan' },
   { id: 'contact', label: 'Contact' },
 ];
