@@ -11,7 +11,7 @@ import { useHebrewFont, useSiteData } from '../hooks/useSiteData';
 import { scrollToId } from '../lib/media';
 
 export default function Home() {
-  const { settings, projects, packages, error } = useSiteData();
+  const { settings, projects, packages, loading, error } = useSiteData();
   const { toast, node } = useToast();
   const [plan, setPlan] = useState('');
 
@@ -43,7 +43,7 @@ export default function Home() {
     <>
       <Header settings={settings} />
       <main>
-        <Hero settings={settings} />
+        <Hero settings={settings} loading={loading} />
         <Works settings={settings} projects={projects} />
         <OneTake settings={settings} />
         <Packages packages={packages} onSelect={selectPlan} />

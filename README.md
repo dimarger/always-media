@@ -12,7 +12,7 @@ React 18 + TypeScript + Vite + Tailwind CSS · Supabase (БД, Auth, Storage, Ed
 | Что | Значение |
 |---|---|
 | Позиционирование | «Light base. Dark only behind footage.» Скромные слова, зрелищные кадры: бренд обрамляет фильм и уходит в сторону |
-| Цвета | Light `#F6F7F9` · Graphite `#14171C` · Dark `#0E1116` (только под видео) · Signal `#FF5A1F` (одна точка, одна кнопка, один акцент) · ink-2 `#5b616b` · ink-3 `#8a9099` · line `#dfe2e7` / `#eceef1` |
+| Цвета | Light `#F6F7F9` · Graphite `#14171C` · Dark `#0E1116` (только под видео) · Signal `#F43B39` (одна точка, одна кнопка, один акцент) · ink-2 `#5b616b` · ink-3 `#8a9099` · line `#dfe2e7` / `#eceef1` |
 | Градиент «footage» | `radial-gradient(120% 90% at 72% 18%, #ffc38f, #e0835a, #7a4f5e, #2b3047, #0E1116)`: плейсхолдер вместо видео |
 | UI-шрифт | системный стек (`SF Pro Display`, `Inter`, `Segoe UI`, Roboto), mono: `SF Mono` |
 | Шрифты логотипа | 4 кандидата: Krona One · Prompt Italic 700 · Titillium Web 700 · Fraunces 700 (финальный выбор **открыт**) |

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import AmMark from './AmMark';
-import BrandLogo from './BrandLogo';
+import AmWordmark from './AmWordmark';
 import { filledUrl, parseVideo, scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
@@ -10,7 +9,7 @@ import type { SiteSettings } from '../lib/types';
  * вместо него — градиент --footage из брендбука.
  * Фоновое видео — прямой файл (mp4/webm), YouTube/Vimeo фоном не проигрываются.
  */
-export default function Hero({ settings }: { settings: SiteSettings }) {
+export default function Hero({ settings, loading = false }: { settings: SiteSettings; loading?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const video = parseVideo(settings.hero_video_url);
   const poster = filledUrl(settings.hero_poster_url);
@@ -45,19 +44,11 @@ export default function Hero({ settings }: { settings: SiteSettings }) {
       <div className="absolute inset-0 bg-gradient-to-t from-dark/85 via-dark/30 to-dark/20" />
 
       <div className="relative z-10 flex flex-col items-center px-[22px] pb-[100px] pt-[140px] text-center">
-        <AmMark
-          size="clamp(76px, 9vw, 140px)"
-          motion="orbit"
-          intro
-          hover
-          className="mb-7"
-        />
-        <BrandLogo
+        <AmWordmark
           id={settings.active_logo}
           variants={settings.logo_variants}
           uppercase={settings.logo_case === 'upper'}
-          animation={['intro', 'idle']}
-          size="var(--fs-hero)"
+          ready={!loading}
           className="mb-9"
         />
         <h1 className="text-[length:var(--fs-lead)] font-semibold tracking-[-.025em]">{settings.hero_title}</h1>

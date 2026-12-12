@@ -8,7 +8,7 @@ import { filledUrl } from '../../lib/media';
  * Интерактивная шторка «До / После» (#F6F7F9): один кадр, два слоя
  * CSS-фильтрации — слева плоский D-Log, справа финальный грейд.
  * Перетаскивание мышью и тачем (pointer events), стрелки с клавиатуры,
- * бегунок и подписи — signal #FF5A1F и моноширинный шрифт бренда.
+ * бегунок и подписи — signal #F43B39 и моноширинный шрифт бренда.
  */
 export default function GradeCompare() {
   const [pos, setPos] = useState(50); // положение шторки, %
@@ -104,7 +104,7 @@ export default function GradeCompare() {
               <span className="sm:hidden">{COMPARE.gradeShort}</span>
             </span>
 
-            {/* Разделительная линия с бегунком #FF5A1F */}
+            {/* Разделительная линия с бегунком #F43B39 */}
             <div className="pointer-events-none absolute inset-y-0 w-[2px] bg-white/85" style={{ left: `${pos}%` }} aria-hidden="true">
               <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-signal text-white shadow-[0_8px_24px_rgba(14,17,22,.35)]">
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

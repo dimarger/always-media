@@ -134,6 +134,11 @@ export interface BrandLogoProps {
   size?: number | string;
   /** Брендбук: «Current lean: lowercase». CAPITALS — открытый вопрос. */
   uppercase?: boolean;
+  /**
+   * Резать слово на буквы: каждая — span.wm-l с индексом --i (сигнальная точка /
+   * пропеллер тоже считаются буквой). Нужно для побуквенного интро AmWordmark.
+   */
+  split?: boolean;
   className?: string;
   style?: CSSProperties;
 }
@@ -150,6 +155,7 @@ export default function BrandLogo({
   idleInterval = 5200,
   size,
   uppercase = false,
+  split = false,
   className = '',
   style,
 }: BrandLogoProps) {
@@ -202,6 +208,22 @@ export default function BrandLogo({
     ...style,
   } as CSSProperties;
 
+  // split: буквы нумеруются по порядку в тексте (JSX вычисляется слева направо).
+  let n = 0;
+  const L = (text: string) =>
+    split
+      ? Array.from(text).map((ch) => {
+          const i = n++;
+          return (
+            <span key={i} className="wm-l" style={{ '--i': i } as CSSProperties}>
+              {ch}
+            </span>
+          );
+        })
+      : text;
+  const asLetter = (cls: string) =>
+    split ? { className: `${cls} wm-l`, style: { '--i': n++ } as CSSProperties } : { className: cls };
+
   return (
     <span
       role="img"
@@ -213,25 +235,30 @@ export default function BrandLogo({
     >
       {variant.version === 'stop' && (
         <>
-          always<span ref={setSig} className="stop">.</span>media
+          {L('always')}
+          <span ref={setSig} className="stop">
+            {L('.')}
+          </span>
+          {L('media')}
         </>
       )}
       {variant.version === 'idot' && (
         <>
-          alwaysmed
+          {L('alwaysmed')}
           <span className="i">
-            ı<b ref={setSig} className="dot" />
+            {L('ı')}
+            <b ref={setSig} {...asLetter('dot')} />
           </span>
-          a
+          {L('a')}
         </>
       )}
       {variant.version === 'prop' && (
         <>
-          always
-          <span ref={setSig} className="pw">
+          {L('always')}
+          <span ref={setSig} {...asLetter('pw')}>
             <PropellerIcon />
           </span>
-          media
+          {L('media')}
         </>
       )}
     </span>

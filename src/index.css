@@ -6,7 +6,7 @@
    Токены бренда — перенесены 1:1 из брендинг.html (:root)
 ===================================================================== */
 :root {
-  --light: #F6F7F9; --graphite: #14171C; --dark: #0E1116; --sig: #FF5A1F; --white: #fff;
+  --light: #F6F7F9; --graphite: #14171C; --dark: #0E1116; --sig: #F43B39; --white: #fff;
   --ink: #14171C; --ink-2: #5b616b; --ink-3: #8a9099; --line: #dfe2e7; --line-2: #eceef1;
   --footage: radial-gradient(120% 90% at 72% 18%, #ffc38f 0%, #e0835a 18%, #7a4f5e 42%, #2b3047 68%, #0E1116 100%);
   --he-font: 'Heebo';
@@ -53,6 +53,87 @@
 .am-mark--hover:hover .am-body { transform: rotate(-4deg) scale(1.06); }
 @keyframes am-orbit { to { transform: rotate(360deg); } }
 @keyframes am-rise { from { opacity: 0; transform: translateY(20px) scale(.94); } }
+
+/* ---------- Hero: из знака «am» вырастает фраза (AmWordmark) ---------- */
+.aw {
+  --aw-t: 2s;    /* длительность полёта дрона */
+  --aw-d: .78s;  /* задержка старта дрона от появления блока */
+  --l0: 1.31s;   /* когда начинает появляться первая буква */
+  --ls: .082s;   /* шаг между буквами */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.aw-mark { display: block; line-height: 0; }
+.aw-wm { display: block; margin-top: clamp(22px, 3vw, 40px); }
+
+/* Буквы: каждая выходит из блюра ровно под пролетающим дроном */
+.wm-l { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+.aw.is-on .wm-l {
+  animation: am-letter .62s var(--ease) both;
+  animation-delay: calc(var(--l0) + var(--i, 0) * var(--ls));
+}
+@keyframes am-letter {
+  from { opacity: 0; transform: translateY(.4em) scale(.82); filter: blur(9px); }
+  55%  { opacity: 1; }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Дрон: срывается с точки знака, проходит над фразой и садится
+   на сигнальную точку вордмарка (Full stop / i-dot / Propeller) */
+.aw-drone {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  width: var(--dd, 14px); height: var(--dd, 14px);
+  margin: calc(var(--dd, 14px) / -2) 0 0 calc(var(--dd, 14px) / -2);
+  border-radius: 50%; background: var(--sig); opacity: 0;
+  box-shadow: 0 0 0 5px rgba(244, 59, 57, .14), 0 0 22px rgba(244, 59, 57, .6);
+  transform: translate3d(var(--d3x, 0px), var(--d3y, 0px), 0);
+}
+.aw.is-on .aw-drone { animation: am-drone var(--aw-t) linear both; animation-delay: var(--aw-d); }
+@keyframes am-drone {
+  0%   { transform: translate3d(var(--d0x), var(--d0y), 0) scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  7%   { transform: translate3d(var(--d0x), var(--d0y), 0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  27%  { transform: translate3d(var(--d1x), var(--d1y), 0) scale(1); opacity: 1; animation-timing-function: linear; }
+  72%  { transform: translate3d(var(--d2x), var(--d2y), 0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+  90%  { transform: translate3d(var(--d3x), calc(var(--d3y) - 34px), 0) scale(1); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .85, .4); }
+  97%  { transform: translate3d(var(--d3x), var(--d3y), 0) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate3d(var(--d3x), var(--d3y), 0) scale(.3); opacity: 0; }
+}
+
+/* Мини-блик в точке посадки */
+.aw-glint {
+  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
+  width: calc(var(--dd, 14px) * 7); height: calc(var(--dd, 14px) * 7);
+  margin: calc(var(--dd, 14px) * -3.5) 0 0 calc(var(--dd, 14px) * -3.5);
+  border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, .98) 0%, rgba(255, 196, 158, .72) 22%, rgba(244, 59, 57, .4) 44%, rgba(244, 59, 57, 0) 70%);
+  transform: translate3d(var(--d3x, 0px), var(--d3y, 0px), 0) scale(.2);
+}
+.aw.is-on .aw-glint {
+  animation: am-glint .72s var(--ease) both;
+  animation-delay: calc(var(--aw-d) + var(--aw-t) - .1s);
+}
+@keyframes am-glint {
+  0%   { opacity: 0; transform: translate3d(var(--d3x), var(--d3y), 0) scale(.15); }
+  26%  { opacity: 1; transform: translate3d(var(--d3x), var(--d3y), 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(var(--d3x), var(--d3y), 0) scale(1.8); }
+}
+
+/* Точка знака уступает место дрону и возвращается после посадки.
+   am-dot-handoff держит прозрачность, am-orbit — облёт (со сдвигом старта).
+   .is-played держит тот же список анимаций после финала — облёт не перезапускается. */
+.aw.is-on .am-mark .am-dot,
+.aw.is-played .am-mark .am-dot {
+  animation: am-dot-handoff 3.4s linear both, am-orbit 9s linear infinite;
+  animation-delay: 0s, 3.4s;
+}
+@keyframes am-dot-handoff {
+  0%, 24% { opacity: 1; }
+  32%     { opacity: 0; }
+  84%     { opacity: 0; }
+  92%, 100% { opacity: 1; }
+}
 
 /* ---------- Motion (брендбук: «One dot moves. Never two.») ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -128,5 +209,6 @@ textarea.input-sm { min-height: 80px; padding: 10px 12px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
+  .aw .wm-l { opacity: 1; }
   html { scroll-behavior: auto; }
 }

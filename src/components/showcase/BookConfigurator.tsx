@@ -18,7 +18,7 @@ function uuid(): string {
 /**
  * Interactive «Book Your Flight» Configurator (#0E1116):
  *  01 тип съёмки (мультивыбор) · 02 регион · 03 формат выдачи · 04 контакты.
- * Выбранные теги подсвечиваются signal #FF5A1F, резюме запроса
+ * Выбранные теги подсвечиваются signal #F43B39, резюме запроса
  * обновляется в реальном времени, отправка — единым JSON-payload в
  * таблицу leads (та же форма, что и Boarding pass) + notify-telegram.
  */

@@ -57,11 +57,11 @@ export default function OneTake({ settings }: { settings: SiteSettings }) {
             ref={pathRef}
             d="M-40 470 C120 470 190 300 320 320 S470 520 590 430 S740 130 860 190 S990 320 1060 250"
             fill="none"
-            stroke="#FF5A1F"
+            stroke="#F43B39"
             strokeWidth={2.5}
             strokeLinecap="round"
           />
-          <circle ref={dotRef} r={7} fill="#FF5A1F" />
+          <circle ref={dotRef} r={7} fill="#F43B39" />
         </svg>
         <div className="absolute inset-x-[22px] bottom-[14vh] z-[2] text-center">
           <h2 className="h2">{settings.onetake_title}</h2>
