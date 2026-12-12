@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import AmMark from './AmMark';
 import BrandLogo from './BrandLogo';
 import { closeOverlays } from './Overlay';
 import { COPY } from '../lib/content';
@@ -69,7 +68,8 @@ export default function Header({ settings, links = HOME_LINKS, onCtaClick, back 
       variants={settings.logo_variants}
       uppercase={settings.logo_case === 'upper'}
       animation="hover"
-      size={17}
+      /* с «← Back» на узких экранах логотип чуть мельче, чтобы шапка не переполнялась */
+      size={back ? 'clamp(13px, 4.2vw, 17px)' : 17}
     />
   );
 
@@ -81,10 +81,8 @@ export default function Header({ settings, links = HOME_LINKS, onCtaClick, back 
     >
       <div className="mx-auto flex h-full max-w-wrap items-center justify-between px-[22px]">
         <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-          <button type="button" onClick={goHome} aria-label="always.media · Home" title="Home" className="flex shrink-0 items-center gap-2.5">
-            <AmMark size={26} tone="dark" motion="orbit" hover />
-            {/* С «← Back» на узких экранах остаётся знак am, чтобы шапка не переполнялась */}
-            {back ? <span className="hidden min-[420px]:flex">{logo}</span> : logo}
+          <button type="button" onClick={goHome} aria-label="always.media · Home" title="Home" className="flex shrink-0 items-center">
+            {logo}
           </button>
           {back && (
             <>

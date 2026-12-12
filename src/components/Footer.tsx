@@ -1,4 +1,3 @@
-import AmMark from './AmMark';
 import BrandLogo from './BrandLogo';
 import Reveal from './Reveal';
 import { COPY } from '../lib/content';
@@ -24,7 +23,6 @@ export default function Footer({ settings, onBookClick }: { settings: SiteSettin
     <footer className="bg-dark text-white">
       <section className="px-[22px] py-[200px] text-center">
         <Reveal>
-          <AmMark size="clamp(64px, 7vw, 104px)" motion="orbit" hover className="am-mark--block mb-8" />
           <BrandLogo
             id={settings.active_logo}
             variants={settings.logo_variants}
