@@ -34,7 +34,7 @@ export default function Showcase() {
 
   return (
     <>
-      <Header settings={settings} links={SHOWCASE_LINKS} onCtaClick={() => scrollToId('book')} />
+      <Header settings={settings} links={SHOWCASE_LINKS} onCtaClick={() => scrollToId('book')} back />
       <main>
         <VideoGrid />
         <GradeCompare />

@@ -166,6 +166,11 @@
 .btn-ghost:hover { text-decoration: underline; }
 .btn-sm { height: 32px; padding: 0 16px; font-size: 14px; }
 .btn-signal { background: var(--sig); color: #fff; }
+/* «← Back» в шапке Work / Showreel: тихая кнопка, сигнальный акцент при наведении */
+.btn-back { padding: 0 10px; gap: 6px; color: var(--ink-2); transition: color .3s var(--ease), transform .4s var(--ease); }
+.btn-back:hover, .btn-back:focus-visible { color: var(--sig); }
+.btn-back .arr { display: inline-block; transition: transform .4s var(--ease); }
+.btn-back:hover .arr { transform: translateX(-3px); }
 
 .seg { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 4px; border-radius: var(--r-pill); background: var(--light); scrollbar-width: none; }
 .seg button { height: 38px; padding: 0 18px; border-radius: var(--r-pill); font-size: 15px; color: var(--ink-2); white-space: nowrap; transition: all .35s var(--ease); }

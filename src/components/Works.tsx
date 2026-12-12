@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Reveal from './Reveal';
 import VideoPlayer from './VideoPlayer';
+import Overlay from './Overlay';
 import { COPY } from '../lib/content';
 import { filledUrl, parseVideo, youtubeThumb } from '../lib/media';
 import type { Project, SiteSettings } from '../lib/types';
@@ -8,17 +9,6 @@ import type { Project, SiteSettings } from '../lib/types';
 /** Departures → New work: шоурил + сетка роликов из таблицы projects. */
 export default function Works({ settings, projects }: { settings: SiteSettings; projects: Project[] }) {
   const [active, setActive] = useState<Project | null>(null);
-
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null);
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [active]);
 
   return (
     <section id="work" className="sec">
@@ -65,27 +55,19 @@ export default function Works({ settings, projects }: { settings: SiteSettings; 
       </div>
 
       {active && (
-        <div
-          className="fixed inset-0 z-[70] grid place-items-center bg-dark/90 p-4 backdrop-blur"
-          role="dialog"
-          aria-modal="true"
-          aria-label={active.title}
-          onClick={() => setActive(null)}
-        >
-          <div className="enter w-full max-w-[1080px]" onClick={(e) => e.stopPropagation()}>
-            <VideoPlayer url={active.video_url} poster={active.poster_url} title={active.title} autoPlay />
-            <div className="mt-5 flex items-start justify-between gap-6 text-white">
-              <div>
-                <p className="text-[21px] font-semibold">{active.title}</p>
-                {active.client && <p className="text-white/60">{active.client}</p>}
-                {active.description && <p className="mt-3 max-w-[680px] text-white/75">{active.description}</p>}
-              </div>
-              <button type="button" className="btn btn-light btn-sm" onClick={() => setActive(null)}>
-                Close
-              </button>
+        <Overlay label={active.title} onClose={() => setActive(null)}>
+          <VideoPlayer url={active.video_url} poster={active.poster_url} title={active.title} autoPlay />
+          <div className="mt-5 flex items-start justify-between gap-6 text-white">
+            <div>
+              <p className="text-[21px] font-semibold">{active.title}</p>
+              {active.client && <p className="text-white/60">{active.client}</p>}
+              {active.description && <p className="mt-3 max-w-[680px] text-white/75">{active.description}</p>}
             </div>
+            <button type="button" className="btn btn-light btn-sm shrink-0" onClick={() => setActive(null)}>
+              Close
+            </button>
           </div>
-        </div>
+        </Overlay>
       )}
     </section>
   );

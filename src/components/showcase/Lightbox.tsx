@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import Overlay from '../Overlay';
 import { embedUrl, parseVideo } from '../../lib/media';
 import { PLACEHOLDER } from '../../lib/content';
 import type { ReelClip } from '../../lib/showcase';
@@ -13,7 +14,8 @@ function fmt(t: number): string {
 
 /**
  * Полноэкранный lightbox-плеер: кастомные контролы (плей/пауза, таймлайн,
- * звук), закрытие по Esc и клику по фону. Для YouTube/Vimeo — iframe
+ * звук). Оболочка — Overlay: × справа сверху, Esc, клик по фону, пауза при
+ * закрытии, шапка остаётся доступной. Для YouTube/Vimeo — iframe
  * (у внешнего плеера свои контролы).
  */
 export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: () => void }) {
@@ -25,22 +27,6 @@ export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: (
 
   const v = parseVideo(clip.video);
   const embed = embedUrl(v, true);
-
-  // Esc + блокировка скролла страницы под модалкой
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
 
   // Автозапуск: вызов из клика — пользовательский жест, звук разрешён
   useEffect(() => {
@@ -100,28 +86,10 @@ export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: (
   const label = isTitle(clip) ? clip.title : clip.category;
 
   return (
-    <div
-      className="fixed inset-0 z-[70] grid place-items-center bg-dark/92 p-4 backdrop-blur"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      onClick={onClose}
-    >
-      <div className="enter relative w-full max-w-[1080px]" onClick={(e) => e.stopPropagation()}>
-        {/* Кнопка закрытия */}
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="absolute -top-3 right-0 z-20 grid h-11 w-11 -translate-y-full place-items-center rounded-full bg-white/10 text-white transition-colors duration-300 ease-brand hover:bg-white/25 sm:-top-4 sm:-right-3"
-        >
-          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15" />
-          </svg>
-        </button>
-
+    <Overlay label={label} onClose={onClose}>
+      <div className="relative">
         {/* Плеер */}
-        <div className="relative flex max-h-[74vh] items-center justify-center overflow-hidden rounded-card bg-black">
+        <div className="relative flex max-h-[68vh] items-center justify-center overflow-hidden rounded-card bg-black">
           {v.kind === 'file' && (
             <video
               ref={videoRef}
@@ -129,7 +97,7 @@ export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: (
               poster={clip.poster || undefined}
               playsInline
               muted={muted}
-              className="max-h-[74vh] max-w-full"
+              className="max-h-[68vh] max-w-full"
               onPlay={() => setPlaying(true)}
               onPause={() => setPlaying(false)}
               onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
@@ -137,7 +105,7 @@ export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: (
               onEnded={() => setPlaying(false)}
             />
           )}
-          {embed && <iframe className="h-[74vh] w-full" src={embed} title={label} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}
+          {embed && <iframe className="aspect-video max-h-[68vh] w-full" src={embed} title={label} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen />}
           {v.kind === 'none' && (
             <div className="grid min-h-[240px] place-items-center px-6 py-16 text-center" data-admin-key={`reels.${clip.id}.video`}>
               <p className="text-[17px] text-white/70">{PLACEHOLDER}</p>
@@ -225,7 +193,7 @@ export default function Lightbox({ clip, onClose }: { clip: ReelClip; onClose: (
           </button>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }
 

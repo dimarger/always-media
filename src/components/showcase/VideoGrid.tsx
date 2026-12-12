@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import Reveal from '../Reveal';
 import Lightbox from './Lightbox';
 import { COPY, PLACEHOLDER } from '../../lib/content';
@@ -13,18 +13,6 @@ import { filledUrl, parseVideo, youtubeThumb } from '../../lib/media';
 export default function VideoGrid() {
   const [filter, setFilter] = useState<string>('All');
   const [active, setActive] = useState<ReelClip | null>(null);
-
-  // Модалка: Esc и блокировка скролла (как в Works)
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null);
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [active]);
 
   const clips = REELS.filter((c) => filter === 'All' || c.category === filter);
 
