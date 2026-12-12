@@ -70,3 +70,62 @@ export interface Lead {
   admin_note: string | null;
   notified_at: string | null;
 }
+
+// Security Shield types
+export type SecurityStatus =
+  | 'allowed'
+  | 'rate_limited'
+  | 'blocked_ip'
+  | 'honeypot'
+  | 'fast_submit'
+  | 'duplicate_spam'
+  | 'turnstile_failed';
+
+export type BanType = 'auto_rate_limit' | 'auto_honeypot' | 'auto_flood' | 'manual';
+
+export interface SecuritySettings {
+  id: number;
+  max_requests_per_10m: number;
+  max_requests_per_24h: number;
+  auto_ban_duration_hours: number;
+  enable_honeypot: boolean;
+  enable_telegram_alerts: boolean;
+  under_attack_mode: boolean;
+  updated_at: string;
+}
+
+export interface BlockedIp {
+  id: string;
+  ip_address: string;
+  reason: string | null;
+  ban_type: BanType;
+  expires_at: string | null;
+  is_active: boolean;
+  attempts_blocked: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SecurityLog {
+  id: string;
+  created_at: string;
+  ip_address: string;
+  ip_subnet: string | null;
+  country: string | null;
+  user_agent: string | null;
+  endpoint: string;
+  action_status: SecurityStatus;
+  payload_fingerprint: string | null;
+  details: Record<string, unknown> | null;
+}
+
+export interface SecurityStats {
+  total_24h: number;
+  total_7d: number;
+  blocked_24h: number;
+  blocked_7d: number;
+  active_bans: number;
+  by_status_24h: Partial<Record<SecurityStatus, number>>;
+  by_status_7d: Partial<Record<SecurityStatus, number>>;
+  hourly: Array<{ hour: string; allowed: number; blocked: number }>;
+}

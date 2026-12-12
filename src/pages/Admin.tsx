@@ -6,15 +6,17 @@ import LeadsTab from '../admin/LeadsTab';
 import ProjectsTab from '../admin/ProjectsTab';
 import PackagesTab from '../admin/PackagesTab';
 import SettingsTab from '../admin/SettingsTab';
+import SecurityTab from '../admin/SecurityTab';
 import { Notice } from '../admin/ui';
 import { supabase } from '../lib/supabase';
 
-type Tab = 'leads' | 'projects' | 'packages' | 'settings';
+type Tab = 'leads' | 'projects' | 'packages' | 'settings' | 'security';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'leads', label: 'Заявки' },
   { id: 'projects', label: 'Портфолио' },
   { id: 'packages', label: 'Пакеты' },
   { id: 'settings', label: 'Настройки бренда' },
+  { id: 'security', label: 'Security' },
 ];
 
 export default function Admin() {
@@ -115,6 +117,7 @@ export default function Admin() {
         {tab === 'projects' && <ProjectsTab />}
         {tab === 'packages' && <PackagesTab />}
         {tab === 'settings' && <SettingsTab />}
+        {tab === 'security' && <SecurityTab />}
       </main>
     </div>
   );

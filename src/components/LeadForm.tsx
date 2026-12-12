@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import BrandLogo from './BrandLogo';
 import Reveal from './Reveal';
+import Turnstile, { TURNSTILE_SITE_KEY } from './Turnstile';
 import { COPY } from '../lib/content';
 import { barcodeWidths, flightNumber, iataCode } from '../lib/media';
+import { BOOKING_MESSAGES, submitBooking } from '../lib/submitBooking';
 import { errorMessage, supabase } from '../lib/supabase';
 import type { Package, SiteSettings } from '../lib/types';
 
 /**
  * «Every quote is a boarding pass.» — форма заявки, повторяющая посадочный
- * талон из брендинг.html. Защита: honeypot-поле + минимальное время заполнения.
- * Заявка пишется в leads, затем вызывается Edge Function notify-telegram.
+ * талон из брендинг.html. Заявка уходит только через Edge Function submit-booking
+ * (Security Shield: honeypot, тайминг, дубли, rate limit, баны по IP, Turnstile).
  */
 interface Props {
   settings: SiteSettings;
@@ -19,22 +21,14 @@ interface Props {
   toast: (m: string) => void;
 }
 
-const MIN_FILL_MS = 2500;
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
-
 export default function LeadForm({ settings, packages, plan, onPlanChange, toast }: Props) {
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [contact, setContact] = useState('');
   const [message, setMessage] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [tsToken, setTsToken] = useState('');
+  const [tsReset, setTsReset] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [boarded, setBoarded] = useState<string | null>(null);
@@ -56,12 +50,6 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
     e.preventDefault();
     setError(null);
 
-    // Honeypot / слишком быстрое заполнение: делаем вид, что всё прошло успешно
-    if (honeypot.trim() !== '' || Date.now() - mountedAt.current < MIN_FILL_MS) {
-      setBoarded(flight);
-      toast(`${COPY.boarded}: ${flight}`);
-      return;
-    }
     if (!name.trim() || contact.trim().length < 3) {
       setError('Please add your name and a WhatsApp number or email.');
       return;
@@ -71,24 +59,30 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
       return;
     }
 
+    if (TURNSTILE_SITE_KEY && !tsToken) {
+      setError(BOOKING_MESSAGES.turnstile);
+      return;
+    }
+
     setSending(true);
-    const id = uuid();
     try {
-      // id генерируется на клиенте: анонимам запрещено читать leads, поэтому без .select()
-      const { error: insertError } = await supabase.from('leads').insert({
-        id,
+      // Только через Edge Function: прямой INSERT в leads для anon закрыт миграцией.
+      // Функция сама пишет заявку и зовёт notify-telegram.
+      const res = await submitBooking({
         name: name.trim().slice(0, 120),
         city: city.trim().slice(0, 120) || null,
         plan: plan || null,
         contact: contact.trim().slice(0, 160),
         message: message.trim().slice(0, 2000) || null,
         source: 'site',
-        user_agent: navigator.userAgent.slice(0, 400),
+        company_website: honeypot,
+        form_loaded_at: mountedAt.current,
+        turnstile_token: tsToken || undefined,
       });
-      if (insertError) throw insertError;
-
-      // Уведомление в Telegram — не блокирует успех: заявка уже сохранена
-      supabase.functions.invoke('notify-telegram', { body: { lead_id: id } }).catch(() => undefined);
+      if (!res.ok) {
+        setError(res.message);
+        return;
+      }
 
       setBoarded(flight);
       toast(`${COPY.boarded}: ${flight}`);
@@ -101,6 +95,11 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
       setError('Something went wrong. Please try again or reach us on WhatsApp. ' + errorMessage(err));
     } finally {
       setSending(false);
+      // токен Turnstile одноразовый: после каждой попытки берём новый
+      if (TURNSTILE_SITE_KEY) {
+        setTsToken('');
+        setTsReset((n) => n + 1);
+      }
     }
   }
 
@@ -180,11 +179,12 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
             {/* honeypot: скрыто от людей, боты его заполняют */}
             <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
               <label>
-                Website
-                <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+                Company website
+                <input type="text" name="company_website" aria-hidden="true" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
               </label>
             </div>
 
+            <Turnstile onToken={setTsToken} resetSignal={tsReset} theme="light" />
             {error && <p className="text-[15px] text-signal" role="alert">{error}</p>}
             <button type="submit" className="btn btn-dark mt-[14px] justify-self-start" disabled={sending}>
               {sending ? '…' : COPY.ctaLabel}

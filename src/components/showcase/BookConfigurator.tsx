@@ -1,26 +1,18 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import Reveal from '../Reveal';
+import Turnstile, { TURNSTILE_SITE_KEY } from '../Turnstile';
 import { COPY } from '../../lib/content';
 import { BOOK } from '../../lib/showcase';
+import { BOOKING_MESSAGES, submitBooking } from '../../lib/submitBooking';
 import { errorMessage, supabase } from '../../lib/supabase';
 import { flightNumber } from '../../lib/media';
-
-const MIN_FILL_MS = 2500;
-
-function uuid(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
 
 /**
  * Interactive «Book Your Flight» Configurator (#0E1116):
  *  01 тип съёмки (мультивыбор) · 02 регион · 03 формат выдачи · 04 контакты.
  * Выбранные теги подсвечиваются signal #F43B39, резюме запроса
- * обновляется в реальном времени, отправка — единым JSON-payload в
- * таблицу leads (та же форма, что и Boarding pass) + notify-telegram.
+ * обновляется в реальном времени, отправка — единым JSON-payload через
+ * Edge Function submit-booking (Security Shield), как и Boarding pass.
  */
 interface Props {
   toast: (m: string) => void;
@@ -35,6 +27,8 @@ export default function BookConfigurator({ toast }: Props) {
   const [date, setDate] = useState('');
   const [comment, setComment] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [tsToken, setTsToken] = useState('');
+  const [tsReset, setTsReset] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -65,13 +59,6 @@ export default function BookConfigurator({ toast }: Props) {
     e.preventDefault();
     setError(null);
 
-    // Honeypot: боты заполняют скрытое поле — отвечаем успехом без записи
-    if (honeypot.trim() !== '' || Date.now() - mountedAt.current < MIN_FILL_MS) {
-      const fake = flightNumber(name + contact);
-      setDone(fake);
-      toast(`${COPY.boarded}: ${fake}`);
-      return;
-    }
     if (!name.trim() || contact.trim().length < 3) {
       setError('Please add your name and a WhatsApp number or email.');
       return;
@@ -93,23 +80,31 @@ export default function BookConfigurator({ toast }: Props) {
       .join('\n');
 
     const payload = {
-      id: uuid(),
       name: name.trim().slice(0, 120),
       contact: contact.trim().slice(0, 160),
       city: region.trim().slice(0, 120) || null,
       plan: format || null,
       message: message.slice(0, 2000),
-      source: 'showcase',
-      user_agent: navigator.userAgent.slice(0, 400),
+      source: 'showcase' as const,
+      company_website: honeypot,
+      form_loaded_at: mountedAt.current,
+      turnstile_token: tsToken || undefined,
     };
+
+    if (TURNSTILE_SITE_KEY && !tsToken) {
+      setError(BOOKING_MESSAGES.turnstile);
+      return;
+    }
 
     setSending(true);
     try {
-      const { error: insertError } = await supabase.from('leads').insert(payload);
-      if (insertError) throw insertError;
-
-      // Уведомление в Telegram — не блокирует успех: заявка уже сохранена
-      supabase.functions.invoke('notify-telegram', { body: { lead_id: payload.id } }).catch(() => undefined);
+      // Только через Edge Function: прямой INSERT в leads для anon закрыт миграцией.
+      // Функция сама пишет заявку и зовёт notify-telegram.
+      const res = await submitBooking(payload);
+      if (!res.ok) {
+        setError(res.message);
+        return;
+      }
 
       const flight = flightNumber(payload.name + payload.contact);
       setDone(flight);
@@ -126,6 +121,11 @@ export default function BookConfigurator({ toast }: Props) {
       setError('Something went wrong. Please try again or reach us on WhatsApp. ' + errorMessage(err));
     } finally {
       setSending(false);
+      // токен Turnstile одноразовый: после каждой попытки берём новый
+      if (TURNSTILE_SITE_KEY) {
+        setTsToken('');
+        setTsReset((n) => n + 1);
+      }
     }
   }
 
@@ -289,6 +289,7 @@ export default function BookConfigurator({ toast }: Props) {
                 </p>
               )}
 
+              <Turnstile onToken={setTsToken} resetSignal={tsReset} theme="dark" className="mt-5" />
               {error && (
                 <p className="mt-5 text-[15px] text-signal" role="alert">
                   {error}
@@ -305,8 +306,8 @@ export default function BookConfigurator({ toast }: Props) {
           {/* honeypot: скрыто от людей, боты его заполняют */}
           <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
             <label>
-              Website
-              <input type="text" name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+              Company website
+              <input type="text" name="company_website" aria-hidden="true" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
             </label>
           </div>
         </form>

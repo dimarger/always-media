@@ -5,6 +5,11 @@
 --
 -- Все отсутствующие в брендинг.html данные (ссылки на ролики, цены,
 -- контакты, описания) засеяны заглушкой '[Заполнить в /admin]'.
+--
+-- Security Shield (антиспам/антифлуд форм + вкладка Security в /admin):
+-- после этого файла выполните migrations/20261212_security_shield.sql.
+-- Заявки создаёт только Edge Function submit-booking (service_role),
+-- прямой INSERT в leads с anon-ключа закрыт.
 -- =====================================================================
 
 create extension if not exists pgcrypto;
@@ -161,8 +166,11 @@ alter table public.packages      enable row level security;
 alter table public.leads         enable row level security;
 
 grant select on public.site_settings, public.projects, public.packages to anon, authenticated;
-grant insert on public.leads to anon, authenticated;
-grant select, insert, update, delete on public.site_settings, public.projects, public.packages, public.leads to authenticated;
+-- leads: прямой INSERT с клиента закрыт — заявки пишет только Edge Function
+-- submit-booking (service_role) после проверок Security Shield.
+revoke insert on public.leads from anon, authenticated;
+grant select, insert, update, delete on public.site_settings, public.projects, public.packages to authenticated;
+grant select, update, delete on public.leads to authenticated;
 grant select on public.admin_users to authenticated;
 
 -- admin_users: пользователь видит только свою запись (для проверки доступа в /admin)
@@ -197,11 +205,9 @@ drop policy if exists "packages: admin write" on public.packages;
 create policy "packages: admin write" on public.packages
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- leads: кто угодно может только СОЗДАТЬ заявку в статусе new; читать/менять — только админ
+-- leads: публичной вставки нет (Security Shield). Заявку создаёт только
+-- Edge Function submit-booking под service_role; читать/менять — только админ.
 drop policy if exists "leads: public insert" on public.leads;
-create policy "leads: public insert" on public.leads
-  for insert to anon, authenticated
-  with check (status = 'new' and notified_at is null and admin_note is null);
 
 drop policy if exists "leads: admin read" on public.leads;
 create policy "leads: admin read" on public.leads
