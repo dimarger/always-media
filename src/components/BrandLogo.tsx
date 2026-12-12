@@ -215,7 +215,7 @@ export default function BrandLogo({
       ? Array.from(text).map((ch) => {
           const i = n++;
           return (
-            <span key={i} className="wm-l" style={{ '--i': i } as CSSProperties}>
+            <span key={i} className="wm-l" data-ch={ch} style={{ '--i': i } as CSSProperties}>
               {ch}
             </span>
           );
