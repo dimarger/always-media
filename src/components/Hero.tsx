@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import AmMark from './AmMark';
 import BrandLogo from './BrandLogo';
 import { filledUrl, parseVideo, scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
@@ -44,6 +45,13 @@ export default function Hero({ settings }: { settings: SiteSettings }) {
       <div className="absolute inset-0 bg-gradient-to-t from-dark/85 via-dark/30 to-dark/20" />
 
       <div className="relative z-10 flex flex-col items-center px-[22px] pb-[100px] pt-[140px] text-center">
+        <AmMark
+          size="clamp(76px, 9vw, 140px)"
+          motion="orbit"
+          intro
+          hover
+          className="mb-7"
+        />
         <BrandLogo
           id={settings.active_logo}
           variants={settings.logo_variants}

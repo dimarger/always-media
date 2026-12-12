@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import AmMark from './AmMark';
 import BrandLogo from './BrandLogo';
 import { COPY } from '../lib/content';
 import { scrollToId } from '../lib/media';
@@ -53,7 +54,8 @@ export default function Header({ settings, links = HOME_LINKS, onCtaClick }: Pro
       }`}
     >
       <div className="mx-auto flex h-full max-w-wrap items-center justify-between px-[22px]">
-        <button type="button" onClick={() => scrollToId('top')} aria-label="always.media · top">
+        <button type="button" onClick={() => scrollToId('top')} aria-label="always.media · top" className="flex items-center gap-2.5">
+          <AmMark size={26} tone="dark" motion="orbit" hover />
           <BrandLogo
             id={settings.active_logo}
             variants={settings.logo_variants}

@@ -39,6 +39,21 @@
 .wm .pw { display: inline-block; margin: 0 .03em; }
 .prop { width: .3em; height: .3em; fill: var(--sig); display: inline-block; vertical-align: baseline; animation: spin 1.6s linear infinite; }
 
+/* ---------- FPV-знак «am» (AmMark) ---------- */
+.am-mark { display: inline-block; line-height: 0; color: #fff; }
+.am-mark--block { display: block; margin-inline: auto; }
+.am-mark--dark { color: var(--graphite); }
+.am-mark svg { display: block; width: 100%; height: auto; }
+.am-mark .am-dot, .am-mark .am-body { transform-box: view-box; transform-origin: 512px 512px; }
+.am-mark .am-body { transition: transform .55s var(--ease); }
+.am-mark--orbit .am-dot { animation: am-orbit 9s linear infinite; }
+.am-mark--rec .am-dot { animation: rec 1.8s ease-in-out infinite; }
+.am-mark--intro { animation: am-rise .9s var(--ease) both; }
+/* Крен на манёвре: знак «уходит в поворот», точка продолжает облёт */
+.am-mark--hover:hover .am-body { transform: rotate(-4deg) scale(1.06); }
+@keyframes am-orbit { to { transform: rotate(360deg); } }
+@keyframes am-rise { from { opacity: 0; transform: translateY(20px) scale(.94); } }
+
 /* ---------- Motion (брендбук: «One dot moves. Never two.») ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes lift { 0%,100% { transform: none } 30% { transform: translateY(-.45em) } 60% { transform: translate(.12em,-.45em) } 85% { transform: translateY(.02em) } }
