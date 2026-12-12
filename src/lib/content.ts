@@ -10,6 +10,8 @@ export const PLACEHOLDER = '[Заполнить в /admin]';
 
 export const COPY = {
   tagline: 'Book your flight.',
+  /** Фирменный слоган (принцип брендбука) — над кнопкой в hero. */
+  slogan: 'Modest words. Spectacular footage.',
   ctaLabel: 'Book your flight',
   work: { tag: 'New work', title: 'Departures.' },
   plans: { tag: 'The package', title: 'Flight plan.' },

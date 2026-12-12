@@ -9,7 +9,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   logo_variants: DEFAULT_LOGO_VARIANTS,
   logo_case: 'lower',
   hebrew_font: 'Heebo',
-  hero_title: 'Book your flight.',
+  hero_title: 'Modest words. Spectacular footage.',
   hero_subtitle: 'One flight through your project. No cuts.',
   hero_cta_label: 'Book your flight',
   hero_video_url: PLACEHOLDER,

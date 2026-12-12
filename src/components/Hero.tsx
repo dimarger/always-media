@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import AmWordmark from './AmWordmark';
+import { COPY } from '../lib/content';
 import { filledUrl, parseVideo, scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
@@ -9,11 +10,22 @@ import type { SiteSettings } from '../lib/types';
  * вместо него — градиент --footage из брендбука.
  * Фоновое видео — прямой файл (mp4/webm), YouTube/Vimeo фоном не проигрываются.
  */
+/** Сравнение без учёта регистра, пробелов и пунктуации: «Book your flight.» === «book your flight». */
+const sameText = (a: string, b: string) => {
+  const n = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+  return n(a) === n(b);
+};
+
 export default function Hero({ settings, loading = false }: { settings: SiteSettings; loading?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const video = parseVideo(settings.hero_video_url);
   const poster = filledUrl(settings.hero_poster_url);
   const src = video.kind === 'file' ? video.src : undefined;
+
+  // Слоган над кнопкой — из /admin (hero_title). Если он пустой или повторяет текст
+  // кнопки (старое «Book your flight.» в базе) — фирменный «Modest words. Spectacular footage.»
+  const title = settings.hero_title?.trim();
+  const slogan = !title || sameText(title, settings.hero_cta_label) ? COPY.slogan : title;
 
   // React не всегда выставляет атрибут muted в DOM — без него autoplay блокируется
   useEffect(() => {
@@ -51,7 +63,7 @@ export default function Hero({ settings, loading = false }: { settings: SiteSett
           ready={!loading}
           className="mb-9"
         />
-        <h1 className="text-[length:var(--fs-lead)] font-semibold tracking-[-.025em]">{settings.hero_title}</h1>
+        <h1 className="text-[length:var(--fs-lead)] font-semibold tracking-[-.025em]">{slogan}</h1>
         <p className="lead mx-auto mt-4 max-w-[680px] text-white/75">{settings.hero_subtitle}</p>
         <button type="button" className="btn btn-light mt-10" onClick={() => scrollToId('booking')}>
           {settings.hero_cta_label}

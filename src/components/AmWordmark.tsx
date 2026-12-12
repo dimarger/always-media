@@ -30,10 +30,12 @@ export interface AmWordmarkProps {
  *   1.3–2.2 c   дрон проходит НАД фразой, буквы одна за другой выходят из блюра;
  *   ~2.6 c      дрон садится на сигнальную точку вордмарка (точка / i-dot / пропеллер);
  *   2.7–3.4 c   мини-блик в точке посадки;
- *   ~3.4 c      точка знака возвращается и возобновляет облёт.
+ *   ~3.6 c      знак «am» (уже без точки) гаснет и схлопывается, затем размонтируется —
+ *               в hero остаётся один логотип (монограмма живёт в хедере/футере).
  *
  * Фазы: wait (ждём шрифты и данные) → on (играем) → done. Интро играет один раз
- * за жизнь компонента: ре-рендеры его не перезапускают. Клик/тап/клавиша — пропуск.
+ * за жизнь компонента: ре-рендеры его не перезапускают. Клик/тап/клавиша — пропуск
+ * (знак «am» при этом тоже уходит).
  * Изменение раскладки во время полёта (поворот экрана, resize) — тоже пропуск, чтобы
  * дрон не приземлился мимо точки.
  *
@@ -46,6 +48,8 @@ type Phase = 'wait' | 'on' | 'done';
 const INTRO_MS = 3600;
 /** Не дольше этого ждём шрифты и Supabase. */
 const READY_TIMEOUT_MS = 2500;
+/** Знак «am» гаснет и схлопывается (CSS .aw.is-done .aw-mark), потом размонтируется. */
+const MARK_OUT_MS = 650;
 
 /**
  * Точка знака в долях бокса AmMark: центр (784.8, 405), r = 30.33 после FIT = 1.55
@@ -92,8 +96,8 @@ export default function AmWordmark({
 }: AmWordmarkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>(() => (prefersReducedMotion() ? 'done' : 'wait'));
-  /** true — интро доиграло до конца (точка знака продолжает облёт без скачка). */
-  const [played, setPlayed] = useState(false);
+  /** Знак «am» в DOM: только на время интро (при reduced motion — не рендерится вовсе). */
+  const [markMounted, setMarkMounted] = useState(() => !prefersReducedMotion());
   const [fontsReady, setFontsReady] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
 
@@ -215,10 +219,7 @@ export default function AmWordmark({
 
     let t = 0;
     if (phase === 'on') {
-      t = window.setTimeout(() => {
-        setPlayed(true);
-        setPhase('done');
-      }, INTRO_MS);
+      t = window.setTimeout(() => setPhase('done'), INTRO_MS);
     }
 
     return () => {
@@ -229,15 +230,26 @@ export default function AmWordmark({
     };
   }, [phase]);
 
-  const cls = ['aw', phase === 'on' ? 'is-on' : '', played ? 'is-played' : '', className]
+  // 4. После финала (или пропуска) знак «am» догасает и уходит из DOM.
+  useEffect(() => {
+    if (phase !== 'done' || !markMounted) return;
+    const t = window.setTimeout(() => setMarkMounted(false), MARK_OUT_MS);
+    return () => window.clearTimeout(t);
+  }, [phase, markMounted]);
+
+  const cls = ['aw', phase === 'on' ? 'is-on' : '', phase === 'done' ? 'is-done' : '', className]
     .filter(Boolean)
     .join(' ');
 
   return (
     <div ref={rootRef} className={cls}>
-      <span className="aw-mark">
-        <AmMark size={markSize} tone="light" motion="orbit" intro hover />
-      </span>
+      {markMounted && (
+        <span className="aw-mark" aria-hidden="true">
+          <span className="aw-mark-in">
+            <AmMark size={markSize} tone="light" motion="orbit" intro />
+          </span>
+        </span>
+      )}
       <span className="aw-wm">
         <BrandLogo
           id={id}

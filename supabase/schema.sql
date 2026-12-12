@@ -62,7 +62,7 @@ create table if not exists public.site_settings (
   logo_case           text not null default 'lower' check (logo_case in ('lower', 'upper')),
   hebrew_font         text not null default 'Heebo'
                       check (hebrew_font in ('Heebo', 'Assistant', 'Rubik', 'Noto Sans Hebrew', 'Frank Ruhl Libre')),
-  hero_title          text not null default 'Book your flight.',
+  hero_title          text not null default 'Modest words. Spectacular footage.',
   hero_subtitle       text not null default 'One flight through your project. No cuts.',
   hero_cta_label      text not null default 'Book your flight',
   hero_video_url      text not null default '[Заполнить в /admin]',
@@ -250,6 +250,9 @@ create policy "media: admin delete" on storage.objects
 -- Стартовые данные
 -- ---------------------------------------------------------------------
 insert into public.site_settings (id) values (1) on conflict (id) do nothing;
+-- Слоган в hero больше не повторяет кнопку «Book your flight» (старое значение меняем только если не трогали).
+update public.site_settings set hero_title = 'Modest words. Spectacular footage.'
+  where id = 1 and hero_title = 'Book your flight.';
 
 -- Пакеты: названия и состав из брендинг.html (Film / + Page / + Campaign;
 -- «Film. Landing page. Campaign.»). Описания и цены — заглушки.

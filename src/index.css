@@ -65,8 +65,17 @@
   flex-direction: column;
   align-items: center;
 }
-.aw-mark { display: block; line-height: 0; }
-.aw-wm { display: block; margin-top: clamp(22px, 3vw, 40px); }
+/* Знак «am» живёт только на время интро: на .is-done гаснет и схлопывается
+   (grid 1fr → 0fr вместе с отступом), затем AmWordmark его размонтирует. */
+.aw-mark {
+  display: grid; grid-template-rows: 1fr; line-height: 0;
+  margin-bottom: clamp(22px, 3vw, 40px);
+  transition: grid-template-rows .6s var(--ease), margin-bottom .6s var(--ease), opacity .35s ease;
+}
+.aw-mark-in { min-height: 0; }
+.aw.is-done .aw-mark { grid-template-rows: 0fr; margin-bottom: 0; opacity: 0; pointer-events: none; }
+.aw.is-done .aw-mark-in { overflow: hidden; }
+.aw-wm { display: block; }
 
 /* Буквы: каждая выходит из блюра ровно под пролетающим дроном */
 .wm-l { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
@@ -120,19 +129,13 @@
   100% { opacity: 0; transform: translate3d(var(--d3x), var(--d3y), 0) scale(1.8); }
 }
 
-/* Точка знака уступает место дрону и возвращается после посадки.
-   am-dot-handoff держит прозрачность, am-orbit — облёт (со сдвигом старта).
-   .is-played держит тот же список анимаций после финала — облёт не перезапускается. */
+/* Точка знака срывается дроном и уже не возвращается: она стала точкой
+   вордмарка («One dot moves. Never two.»), а сам знак потом уходит. */
 .aw.is-on .am-mark .am-dot,
-.aw.is-played .am-mark .am-dot {
-  animation: am-dot-handoff 3.4s linear both, am-orbit 9s linear infinite;
-  animation-delay: 0s, 3.4s;
-}
+.aw.is-done .am-mark .am-dot { animation: am-dot-handoff 3.4s linear both; }
 @keyframes am-dot-handoff {
   0%, 24% { opacity: 1; }
-  32%     { opacity: 0; }
-  84%     { opacity: 0; }
-  92%, 100% { opacity: 1; }
+  32%, 100% { opacity: 0; }
 }
 
 /* ---------- Motion (брендбук: «One dot moves. Never two.») ---------- */

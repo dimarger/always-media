@@ -133,7 +133,7 @@ export default function SettingsTab() {
       <Card className="grid gap-4">
         <h2 className="text-xl font-bold">Первый экран (Hero)</h2>
         <div className="grid gap-4 md:grid-cols-3">
-          <Field label="Заголовок" hint="Брендбук: «Book your flight.» — на английском везде"><input className="input input-sm" {...text('hero_title')} /></Field>
+          <Field label="Слоган" hint="Над кнопкой. Брендбук: «Modest words. Spectacular footage.» — не повторяйте текст кнопки"><input className="input input-sm" {...text('hero_title')} /></Field>
           <Field label="Подзаголовок"><input className="input input-sm" {...text('hero_subtitle')} /></Field>
           <Field label="Текст кнопки"><input className="input input-sm" {...text('hero_cta_label')} /></Field>
         </div>
