@@ -1,10 +1,10 @@
 import BrandLogo from './BrandLogo';
-import Reveal from './Reveal';
+import { LineReveal } from '../motion/ScrollChoreography';
+import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
 import { COPY } from '../lib/content';
 import { instagramLink, isPlaceholder, scrollToId, whatsappLink } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
-/** CTA + футер из брендинг.html: тёмный фон, логотип, «Book your flight.» */
 export default function Footer({ settings, onBookClick }: { settings: SiteSettings; onBookClick?: () => void }) {
   const book = onBookClick ?? (() => scrollToId('booking'));
   const wa = whatsappLink(settings.contact_whatsapp);
@@ -21,40 +21,52 @@ export default function Footer({ settings, onBookClick }: { settings: SiteSettin
 
   return (
     <footer className="bg-dark text-white">
-      <section className="px-[22px] py-[200px] text-center">
-        <Reveal>
-          <BrandLogo
-            id={settings.active_logo}
-            variants={settings.logo_variants}
-            uppercase={settings.logo_case === 'upper'}
-            animation={['idle', 'hover']}
-            size="clamp(48px,9vw,128px)"
-          />
-        </Reveal>
-        <Reveal d={1}><h2 className="mt-11 text-[length:var(--fs-lead)] font-semibold">{COPY.tagline}</h2></Reveal>
-        <Reveal d={2}>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <button type="button" className="btn btn-light" onClick={book}>{COPY.ctaLabel}</button>
-            <button type="button" className="btn btn-ghost text-white" onClick={() => scrollToId('top')}>{COPY.backToTop}</button>
-          </div>
-        </Reveal>
+      <section className="mx-auto max-w-wrap px-[22px] pb-24 pt-[170px] text-center">
+        <BrandLogo
+          id={settings.active_logo}
+          variants={settings.logo_variants}
+          version="stop"
+          uppercase={settings.logo_case === 'upper'}
+          animation={['idle', 'hover']}
+          size="clamp(44px, 8.5vw, 122px)"
+        />
+        <h2 className="mt-10 text-[length:var(--fs-lead)] font-medium text-white/85">
+          <SplitText text={COPY.tagline} mode="words" />
+        </h2>
+        <div className="mt-9 flex flex-wrap justify-center gap-4">
+          <LusionButton type="button" variant="light" onClick={book}>
+            {COPY.ctaLabel}
+          </LusionButton>
+          <LusionButton type="button" variant="ghost" dot={false} className="!text-white/80 hover:!text-white" onClick={() => scrollToId('top')}>
+            {COPY.backToTop}
+          </LusionButton>
+        </div>
 
-        <div className="mx-auto mt-24 grid max-w-wrap gap-6 text-left sm:grid-cols-2 lg:grid-cols-4">
+        <LineReveal tone="dark" className="mt-24" />
+        <div className="mt-12 grid gap-8 text-left sm:grid-cols-2 lg:grid-cols-4">
           {contacts.map((c) => (
             <div key={c.label}>
-              <p className="text-[13px] font-semibold uppercase tracking-[.12em] text-ink-3">{c.label}</p>
+              <p className="font-mono-brand text-[11px] uppercase tracking-[.14em] text-white/40">
+                <ScrambleText text={c.label} />
+              </p>
               {c.href ? (
-                <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" className="mt-2 block text-[17px] font-semibold hover:underline">
-                  {c.value}
+                <a
+                  href={c.href}
+                  target={c.href.startsWith('http') ? '_blank' : undefined}
+                  rel="noreferrer"
+                  className="l-roll-host mt-2.5 block text-[17px] font-medium text-white transition-colors hover:text-signal"
+                >
+                  <RollText text={c.value} />
                 </a>
               ) : (
-                <p className="mt-2 text-[17px] font-semibold text-white/60">{c.value}</p>
+                <p className="mt-2.5 text-[17px] font-medium text-white/50">{c.value}</p>
               )}
             </div>
           ))}
         </div>
       </section>
-      <div className="mx-auto flex max-w-wrap justify-between gap-5 border-t border-[#1f242b] px-[22px] py-7 text-xs text-ink-2">
+
+      <div className="mx-auto flex max-w-wrap justify-between gap-5 border-t border-white/10 px-[22px] py-7 text-xs text-white/45">
         <span>© {new Date().getFullYear()} always.media</span>
         <span>{settings.city}</span>
       </div>

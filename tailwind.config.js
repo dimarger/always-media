@@ -18,7 +18,7 @@ export default {
       },
       borderRadius: { card: '22px', panel: '32px', pill: '980px' },
       maxWidth: { wrap: '1080px' },
-      transitionTimingFunction: { brand: 'cubic-bezier(.22,1,.36,1)' },
+      transitionTimingFunction: { brand: 'cubic-bezier(0.16, 1, 0.3, 1)' },
     },
   },
   plugins: [],

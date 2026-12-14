@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { SplitText } from '../motion/TextMotion';
 import type { SiteSettings } from '../lib/types';
 
-/** Раздел «One take» из брендинг.html: траектория полёта рисуется при скролле. */
+/** One Take: smooth scroll-driven flight path curve + kinetic headline. */
 export default function OneTake({ settings }: { settings: SiteSettings }) {
   const sectionRef = useRef<HTMLElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -21,7 +22,8 @@ export default function OneTake({ settings }: { settings: SiteSettings }) {
     const update = () => {
       ticking = false;
       const r = section.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      const denom = Math.max(1, r.height - window.innerHeight);
+      const p = Math.min(1, Math.max(0, -r.top / denom));
       path.style.strokeDashoffset = String(len * (1 - p));
       const pt = path.getPointAtLength(len * Math.max(0.001, p));
       dot.setAttribute('cx', String(pt.x));
@@ -44,7 +46,7 @@ export default function OneTake({ settings }: { settings: SiteSettings }) {
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative h-[260vh] bg-dark" aria-label={settings.onetake_title}>
+    <section ref={sectionRef} className="relative h-[240vh] bg-dark" aria-label={settings.onetake_title}>
       <div className="bg-footage sticky top-0 h-[100svh] overflow-hidden text-white">
         <div className="absolute inset-0 bg-gradient-to-t from-dark/85 to-dark/15" />
         <span className="hud left-7">
@@ -52,20 +54,30 @@ export default function OneTake({ settings }: { settings: SiteSettings }) {
           <span>{tc}</span>
         </span>
         <span className="hud right-7">ONE TAKE</span>
-        <svg className="absolute inset-0 z-[1] h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path
+            d="M-40 470 C120 470 190 300 320 320 S470 520 590 430 S740 130 860 190 S990 320 1060 250"
+            fill="none"
+            stroke="rgba(255,255,255,0.12)"
+            strokeWidth={1.2}
+          />
           <path
             ref={pathRef}
             d="M-40 470 C120 470 190 300 320 320 S470 520 590 430 S740 130 860 190 S990 320 1060 250"
             fill="none"
             stroke="#F43B39"
-            strokeWidth={2.5}
+            strokeWidth={3}
             strokeLinecap="round"
           />
           <circle ref={dotRef} r={7} fill="#F43B39" />
         </svg>
-        <div className="absolute inset-x-[22px] bottom-[14vh] z-[2] text-center">
-          <h2 className="h2">{settings.onetake_title}</h2>
-          <p className="lead mx-auto mt-5 max-w-[680px] text-white/70">{settings.onetake_text}</p>
+        <div className="absolute inset-x-[22px] bottom-[13vh] z-[2] text-center">
+          <h2 className="h2">
+            <SplitText text={settings.onetake_title} mode="chars" step={24} />
+          </h2>
+          <p className="lead mx-auto mt-5 max-w-[660px] text-white/70">
+            <SplitText text={settings.onetake_text} delay={140} step={28} />
+          </p>
         </div>
       </div>
     </section>

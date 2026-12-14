@@ -1,42 +1,64 @@
 import Reveal from './Reveal';
+import { LineReveal } from '../motion/ScrollChoreography';
+import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
 import { COPY } from '../lib/content';
 import type { Package } from '../lib/types';
 
-/** Flight plan → The package. Цены — из базы (в брендбуке не утверждены). */
+/** Flight plan: architectural motion rows with drawn hairlines and kinetic typography. */
 export default function Packages({ packages, onSelect }: { packages: Package[]; onSelect: (name: string) => void }) {
   return (
-    <section id="plans" className="sec alt">
-      <div className="text-center">
-        <Reveal><p className="tag">{COPY.plans.tag}</p></Reveal>
-        <Reveal d={1}><h2 className="h2 mt-2">{COPY.plans.title}</h2></Reveal>
-      </div>
+    <section id="plans" className="sec bg-white">
+      <div className="mx-auto max-w-wrap">
+        <div className="flex flex-col justify-between gap-6 pb-14 md:flex-row md:items-end">
+          <div>
+            <p className="tag">
+              <ScrambleText text={COPY.plans.tag} />
+            </p>
+            <h2 className="h2 mt-3">
+              <SplitText text={COPY.plans.title} mode="chars" step={24} />
+            </h2>
+          </div>
+          <p className="max-w-[340px] text-[15px] leading-relaxed text-ink-2">
+            Three production formats built around a single uninterrupted flight.
+          </p>
+        </div>
 
-      <div className="mx-auto mt-[90px] grid max-w-wrap gap-[14px] md:grid-cols-3">
+        <LineReveal />
         {packages.map((p, i) => (
           <Reveal key={p.id} d={i}>
-            <article className="flex h-full min-h-[440px] flex-col justify-between rounded-panel bg-white p-10 shadow-[0_20px_60px_rgba(14,17,22,.06)]">
+            <article className="l-roll-host group grid items-start gap-8 py-12 md:grid-cols-[0.9fr_1.15fr_0.75fr] md:items-center md:py-14">
               <div>
-                {p.subtitle && <p className="tag">{p.subtitle}</p>}
-                <h3 className="mt-3 text-[clamp(30px,3vw,40px)] font-bold leading-[1.05] tracking-[-.04em]">{p.name}</h3>
+                <span className="font-mono-brand text-[12px] tracking-[.14em] text-ink-3 transition-colors duration-300 group-hover:text-signal">
+                  <ScrambleText text={`0${i + 1}`} />
+                </span>
+                <h3 className="mt-2 text-[clamp(28px,3.4vw,44px)] font-medium leading-[1.04] tracking-[-.04em]">
+                  <RollText text={p.name} perChar />
+                </h3>
+                {p.subtitle && <p className="mt-2 text-[14px] text-ink-3">{p.subtitle}</p>}
+              </div>
+
+              <div>
                 {p.features.length > 0 && (
-                  <ul className="mt-7 grid gap-3 text-[17px]">
+                  <ul className="flex flex-wrap gap-x-6 gap-y-2.5 text-[16px] text-ink">
                     {p.features.map((f) => (
-                      <li key={f} className="flex items-center gap-3">
-                        <span className="h-[7px] w-[7px] flex-none rounded-full bg-signal" aria-hidden="true" />
-                        {f}
+                      <li key={f} className="inline-flex items-center gap-2.5">
+                        <span className="h-[6px] w-[6px] rounded-full bg-signal" aria-hidden="true" />
+                        <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 )}
-                {p.description && <p className="mt-6 text-[15px] text-ink-2">{p.description}</p>}
+                {p.description && <p className="mt-4 max-w-[440px] text-[15px] leading-relaxed text-ink-2">{p.description}</p>}
               </div>
-              <div className="mt-10">
-                <p className="text-[21px] font-semibold tracking-[-.025em]">{p.price_label}</p>
-                <button type="button" className="btn btn-dark mt-5 w-full" onClick={() => onSelect(p.name)}>
+
+              <div className="flex flex-col items-start gap-4 md:items-end md:text-right">
+                <p className="text-[20px] font-semibold tracking-[-.025em]">{p.price_label}</p>
+                <LusionButton type="button" variant="dark" onClick={() => onSelect(p.name)}>
                   {COPY.ctaLabel}
-                </button>
+                </LusionButton>
               </div>
             </article>
+            <LineReveal />
           </Reveal>
         ))}
       </div>

@@ -1,109 +1,144 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import BrandLogo from './BrandLogo';
 import { closeOverlays } from './Overlay';
+import { LusionButton, RollText } from '../motion/TextMotion';
+import { useTransitionNavigate } from '../motion/PageTransition';
 import { COPY } from '../lib/content';
 import { scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
 export interface HeaderLink {
-  /** id секции для скролла на текущей странице */
   id: string;
   label: string;
-  /** если задан — вместо скролла выполняется переход на маршрут */
   to?: string;
-  /** дополнительные классы (например, скрытие на планшетах) */
   className?: string;
 }
 
-/** Ссылки главной страницы. Work → /#/work, Showreel → /#/showreel. */
+/** All 5 core sections remain visible and accessible in the header. */
 const HOME_LINKS: HeaderLink[] = [
+  { id: 'work', label: 'Work', to: '/work' },
+  { id: 'top', label: 'Showreel', to: '/showreel' },
   { id: 'work', label: 'Departures' },
   { id: 'plans', label: 'Flight plan' },
   { id: 'booking', label: 'Boarding pass' },
-  { id: 'work', label: 'Work', to: '/work' },
-  // На 768–1023px пять ссылок не помещаются рядом с логотипом и кнопкой
-  { id: 'top', label: 'Showreel', to: '/showreel', className: 'hidden lg:inline-block' },
 ];
 
 interface Props {
   settings: SiteSettings;
   links?: HeaderLink[];
-  /** Действие кнопки «Book your flight». По умолчанию — скролл к форме. */
   onCtaClick?: () => void;
-  /** Кнопка «← Back» на главную (страницы Work и Showreel). */
   back?: boolean;
 }
 
 export default function Header({ settings, links = HOME_LINKS, onCtaClick, back = false }: Props) {
   const [scrolled, setScrolled] = useState(false);
-  const navigate = useNavigate();
+  const { goTo } = useTransitionNavigate();
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = () => setScrolled(window.scrollY > 14);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const go = (l: HeaderLink) => (l.to ? navigate(l.to) : scrollToId(l.id));
-  const book = onCtaClick ?? (() => scrollToId('booking'));
+  const go = (l: HeaderLink) => {
+    closeOverlays();
+    if (l.to) {
+      goTo(l.to);
+      return;
+    }
+    if (pathname === '/') {
+      scrollToId(l.id);
+      return;
+    }
+    sessionStorage.setItem('am-scroll', l.id);
+    goTo('/');
+  };
 
-  /** Логотип и «← Back»: закрыть модалки/плееры → на главную → плавно наверх. */
+  const book =
+    onCtaClick ??
+    (() => {
+      if (pathname === '/') {
+        scrollToId('booking');
+      } else {
+        sessionStorage.setItem('am-scroll', 'booking');
+        goTo('/');
+      }
+    });
+
   const goHome = () => {
     closeOverlays();
     if (pathname === '/') {
       scrollToId('top');
       return;
     }
-    // Home читает флаг и делает smooth-скролл к #top
     sessionStorage.setItem('am-scroll', 'top');
-    navigate('/');
+    goTo('/');
   };
-
-  const logo = (
-    <BrandLogo
-      id={settings.active_logo}
-      variants={settings.logo_variants}
-      uppercase={settings.logo_case === 'upper'}
-      animation="hover"
-      /* с «← Back» на узких экранах логотип чуть мельче, чтобы шапка не переполнялась */
-      size={back ? 'clamp(13px, 4.2vw, 17px)' : 17}
-    />
-  );
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[75] h-[52px] border-b bg-white/70 backdrop-blur-xl backdrop-saturate-[1.8] transition-colors ${
-        scrolled ? 'border-line-2' : 'border-transparent'
+      className={`fixed inset-x-0 top-0 z-[75] h-[64px] border-b transition-colors duration-500 ease-brand ${
+        scrolled ? 'border-line-2 bg-light/95' : 'border-transparent bg-light'
       }`}
     >
-      <div className="mx-auto flex h-full max-w-wrap items-center justify-between px-[22px]">
-        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
-          <button type="button" onClick={goHome} aria-label="always.media · Home" title="Home" className="flex shrink-0 items-center">
-            {logo}
+      <div className="mx-auto flex h-full max-w-wrap items-center justify-between gap-4 px-[22px]">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={goHome}
+            aria-label="always.media · Home"
+            title="Home"
+            className="flex shrink-0 items-center text-ink"
+          >
+            <BrandLogo
+              id={settings.active_logo}
+              variants={settings.logo_variants}
+              version="stop"
+              uppercase={settings.logo_case === 'upper'}
+              animation="hover"
+              size={back ? 'clamp(14px, 3.8vw, 17px)' : 17}
+            />
           </button>
           {back && (
             <>
-              <span className="hidden h-5 w-px bg-line sm:block" aria-hidden="true" />
-              <button type="button" onClick={goHome} aria-label="Back to home" title="Back to home" className="btn btn-sm btn-back">
+              <span className="hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={goHome}
+                aria-label="Back to home"
+                title="Back to home"
+                className="btn btn-sm btn-back l-roll-host"
+              >
                 <span className="arr" aria-hidden="true">←</span>
-                <span className="hidden sm:inline md:hidden lg:inline">Back</span>
+                <RollText text="Back" className="hidden sm:inline" />
               </button>
             </>
           )}
         </div>
-        <nav className="hidden gap-8 text-sm text-ink-2 md:flex">
-          {links.map((l, i) => (
-            <button key={`${l.id}-${i}`} type="button" className={`hover:text-ink ${l.className ?? ''}`} onClick={() => go(l)}>
-              {l.label}
-            </button>
-          ))}
+
+        {/* All 5 navigation links with Lusion vertical slot-roll hover */}
+        <nav className="hidden items-center gap-6 text-[13px] font-medium text-ink-2 md:flex lg:gap-8" aria-label="Primary navigation">
+          {links.map((l, i) => {
+            const active = l.to ? pathname === l.to : false;
+            return (
+              <button
+                key={`${l.label}-${i}`}
+                type="button"
+                className={`l-roll-host transition-colors hover:text-ink ${active ? 'text-ink' : ''} ${l.className ?? ''}`}
+                onClick={() => go(l)}
+              >
+                <RollText text={l.label} />
+              </button>
+            );
+          })}
         </nav>
-        <button type="button" className="btn btn-dark btn-sm shrink-0" onClick={book}>
+
+        <LusionButton type="button" variant="dark" size="sm" className="shrink-0" onClick={book}>
           {COPY.ctaLabel}
-        </button>
+        </LusionButton>
       </div>
     </header>
   );

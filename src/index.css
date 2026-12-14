@@ -3,29 +3,63 @@
 @tailwind utilities;
 
 /* =====================================================================
-   Токены бренда — перенесены 1:1 из брендинг.html (:root)
+   always.media | Motion-Design Choreography inspired by lusion.co
+   Light studio base (#F6F7F9), crisp obsidian frames (#0E1116), Signal Red (#F43B39)
 ===================================================================== */
 :root {
-  --light: #F6F7F9; --graphite: #14171C; --dark: #0E1116; --sig: #F43B39; --white: #fff;
-  --ink: #14171C; --ink-2: #5b616b; --ink-3: #8a9099; --line: #dfe2e7; --line-2: #eceef1;
-  --footage: radial-gradient(120% 90% at 72% 18%, #ffc38f 0%, #e0835a 18%, #7a4f5e 42%, #2b3047 68%, #0E1116 100%);
+  --light: #F6F7F9;
+  --graphite: #14171C;
+  --dark: #0E1116;
+  --sig: #F43B39;
+  --white: #ffffff;
+  --ink: #14171C;
+  --ink-2: #5b616b;
+  --ink-3: #8a9099;
+  --line: #dfe2e7;
+  --line-2: #e7e9ef;
+  --footage: radial-gradient(110% 90% at 50% 15%, #232833 0%, #141821 48%, #0E1116 100%);
   --he-font: 'Heebo';
-  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, var(--he-font), sans-serif;
-  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
-  --fs-hero: clamp(56px, 11vw, 160px); --fs-h2: clamp(44px, 6.5vw, 96px); --fs-lead: clamp(21px, 2.3vw, 28px);
-  --r-m: 22px; --r-l: 32px; --r-pill: 980px;
-  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ui: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, var(--he-font), sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --fs-hero: clamp(44px, 8.8vw, 132px);
+  --fs-h2: clamp(42px, 6.2vw, 90px);
+  --fs-lead: clamp(19px, 2.2vw, 26px);
+  --r-m: 18px;
+  --r-l: 22px;
+  --r-pill: 980px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 @layer base {
-  html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
-  body {
-    font-family: var(--ui); font-size: 17px; line-height: 1.47; color: var(--ink);
-    background: #fff; letter-spacing: -.022em; overflow-x: hidden;
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
   }
-  button, input, textarea, select { font: inherit; color: inherit; letter-spacing: inherit; }
-  button { cursor: pointer; }
-  [dir='rtl'], .he { font-family: var(--he-font), var(--ui); }
+  body {
+    font-family: var(--ui);
+    font-size: 17px;
+    line-height: 1.48;
+    color: var(--ink);
+    background: var(--light);
+    letter-spacing: -0.022em;
+    overflow-x: hidden;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  [dir='rtl'],
+  .he {
+    font-family: var(--he-font), var(--ui);
+  }
 }
 
 /* ---------- Wordmark (BrandLogo) ---------- */
@@ -39,7 +73,7 @@
 .wm .pw { display: inline-block; margin: 0 .03em; }
 .prop { width: .3em; height: .3em; fill: var(--sig); display: inline-block; vertical-align: baseline; animation: spin 1.6s linear infinite; }
 
-/* ---------- FPV-знак «am» (AmMark) ---------- */
+/* ---------- FPV mark (AmMark - admin & intro support) ---------- */
 .am-mark { display: inline-block; line-height: 0; color: #fff; }
 .am-mark--block { display: block; margin-inline: auto; }
 .am-mark--dark { color: var(--graphite); }
@@ -49,23 +83,13 @@
 .am-mark--orbit .am-dot { animation: am-orbit 9s linear infinite; }
 .am-mark--rec .am-dot { animation: rec 1.8s ease-in-out infinite; }
 .am-mark--intro { animation: am-rise .9s var(--ease) both; }
-/* Крен на манёвре: знак «уходит в поворот», точка продолжает облёт */
 .am-mark--hover:hover .am-body { transform: rotate(-4deg) scale(1.06); }
 @keyframes am-orbit { to { transform: rotate(360deg); } }
 @keyframes am-rise { from { opacity: 0; transform: translateY(20px) scale(.94); } }
 
-/* ---------- Hero: логотип собирается из монограммы «am» в одной позиции (AmWordmark) ----------
-   Тайминг (от .is-on):
-   0–.5 c   знак «am» по центру будущей фразы (глиф = высоте строчных, низ — на линии букв);
-   .5–1.4 c «a» уходит в начало always, «m» — в начало media, остальные буквы проявляются
-            из центра наружу с лёгким трекингом; точка знака — дрон: дуга над всей фразой
-            и посадка на сигнальную точку;
-   1.4 c →  блик в точке посадки + световая волна по контуру букв → статичный логотип.
-   Координаты (px) — CSS-переменные из AmWordmark.measure(). */
+/* ---------- AmWordmark (clean, zero blur) ---------- */
 .aw { position: relative; display: flex; flex-direction: column; align-items: center; }
 .aw-wm { display: block; }
-
-/* Фаза 1: знак «am» поверх строки (absolute — раскладку не двигает) */
 .aw-mark {
   position: absolute; left: 0; top: 0; z-index: 2; width: var(--mk-w, 0px);
   line-height: 0; pointer-events: none; opacity: 0;
@@ -75,60 +99,33 @@
 .aw-mark-in { display: block; transform-origin: 47.6% 53%; }
 .aw.is-on .aw-mark-in { animation: am-mark .85s linear both; }
 @keyframes am-mark {
-  0%   { opacity: 0; transform: scale(.9); filter: blur(6px); animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
-  26%  { opacity: 1; transform: none; filter: blur(0); }
-  59%  { opacity: 1; transform: none; filter: blur(0); animation-timing-function: ease-in; }
-  100% { opacity: 0; transform: scale(1.06); filter: blur(5px); }
+  0%   { opacity: 0; transform: scale(.94); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  26%  { opacity: 1; transform: none; }
+  59%  { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: scale(1.04); }
 }
-/* «One dot moves. Never two.»: в 0.5 c точка знака становится дроном */
 .aw.is-on .aw-mark .am-dot { animation: am-dot-off .5s step-end both; }
 @keyframes am-dot-off { to { opacity: 0; } }
-
-/* Буквы вордмарка (BrandLogo split): до старта невидимы.
-   --k — расстояние буквы от центра фразы: порядок проявления «из центра наружу». */
 .wm-l {
-  display: inline-block; opacity: 0; will-change: transform, opacity, filter;
+  display: inline-block; opacity: 0; will-change: transform, opacity;
   --k: max(var(--i, 0) - var(--mid, 0), var(--mid, 0) - var(--i, 0));
 }
-.aw.is-on .wm-l {
-  animation:
-    am-letter-in .55s var(--ease) calc(.55s + var(--k) * .05s) both,
-    am-sheen .6s ease-out calc(1.42s + var(--k) * .04s) both;
-}
+.aw.is-on .wm-l { animation: am-letter-in .6s var(--ease) calc(.55s + var(--k) * .045s) both; }
 @keyframes am-letter-in {
-  from { opacity: 0; transform: translateX(calc((var(--mid, 0) - var(--i, 0)) * .06em)); filter: blur(4px); }
-  to   { opacity: 1; transform: none; filter: blur(0); }
+  from { opacity: 0; transform: translate3d(calc((var(--mid, 0) - var(--i, 0)) * .05em), 10px, 0); }
+  to   { opacity: 1; transform: none; }
 }
-
-/* «a» и «m» стартуют парой «am» на месте знака и расходятся:
-   «a» — левый якорь always, «m» — начало media */
 .aw .wm > .wm-l:first-child { --px: var(--ax, 0px); }
 .aw .wm .wm-l[data-ch='m'] { --px: var(--mx, 0px); }
 .aw.is-on .wm > .wm-l:first-child,
 .aw.is-on .wm .wm-l[data-ch='m'] {
-  animation:
-    am-pair .8s var(--ease) .5s both,
-    am-show .16s linear .5s both,
-    am-sheen .6s ease-out calc(1.42s + var(--k) * .04s) both;
+  animation: am-pair .8s var(--ease) .5s both, am-show .16s linear .5s both;
 }
-@keyframes am-pair { from { transform: translateX(var(--px, 0px)); } to { transform: none; } }
+@keyframes am-pair { from { transform: translate3d(var(--px, 0px), 0, 0); } to { transform: none; } }
 @keyframes am-show { from { opacity: 0; } to { opacity: 1; } }
-
-/* Сигнальная точка вордмарка (Full stop / i-dot / Propeller) — ровно в момент посадки */
 .aw.is-on .wm .stop .wm-l,
 .aw.is-on .wm .dot.wm-l,
 .aw.is-on .wm .pw.wm-l { animation: am-show .06s linear 1.37s both; }
-
-/* Фаза 3: световая волна по контуру букв — от точки посадки наружу */
-@keyframes am-sheen {
-  0%, 100% { text-shadow: 0 0 0 rgba(255, 255, 255, 0), 0 0 0 rgba(255, 255, 255, 0); }
-  35%      { text-shadow: 0 0 .1em rgba(255, 255, 255, .7), 0 0 .025em rgba(255, 255, 255, .95); }
-}
-
-/* Фаза 2: дрон — точка знака. Оси X и Y — на вложенных слоях со сдвинутыми ключами:
-   развороты по X приходятся на середину вертикального движения → плавная дуга без углов.
-   Путь: взлёт вправо → разворот за «media» → на апексе над всей фразой влево →
-   разворот перед «always» → обратно над буквами → пикирование на сигнальную точку. */
 .aw-drone, .aw-drone-y, .aw-drone-dot { position: absolute; left: 0; top: 0; pointer-events: none; }
 .aw-drone { z-index: 3; transform: translate3d(var(--d3x, 0px), 0, 0); }
 .aw-drone-y { transform: translate3d(0, var(--d3y, 0px), 0); }
@@ -136,7 +133,6 @@
   width: var(--dd, 10px); height: var(--dd, 10px);
   margin: calc(var(--dd, 10px) / -2) 0 0 calc(var(--dd, 10px) / -2);
   border-radius: 50%; background: var(--sig); opacity: 0;
-  box-shadow: 0 0 0 calc(var(--dd, 10px) * .22) rgba(244, 59, 57, .16), 0 0 calc(var(--dd, 10px) * 1.4) rgba(244, 59, 57, .6);
 }
 .aw.is-on .aw-drone     { animation: am-fly-x .9s linear .5s both; }
 .aw.is-on .aw-drone-y   { animation: am-fly-y .9s linear .5s both; }
@@ -158,103 +154,377 @@
   97%     { opacity: 1; transform: scale(var(--ds, 1)); }
   100%    { opacity: 0; transform: scale(var(--ds, 1)); }
 }
+.aw-glint { display: none; }
 
-/* Фаза 3: короткий блик в точке посадки */
-.aw-glint {
-  --gs: max(36px, calc(var(--dd1, 10px) * 7));
-  position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none;
-  width: var(--gs); height: var(--gs); margin: calc(var(--gs) / -2) 0 0 calc(var(--gs) / -2);
-  border-radius: 50%; opacity: 0; mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(255, 255, 255, .98) 0%, rgba(255, 196, 158, .72) 22%, rgba(244, 59, 57, .4) 44%, rgba(244, 59, 57, 0) 70%);
-  transform: translate3d(var(--d3x, 0px), var(--d3y, 0px), 0) scale(.2);
+/* =====================================================================
+   LUSION-STYLE MOTION DESIGN PRIMITIVES
+===================================================================== */
+
+/* 1. Page Transition & Initial Preloader Curtain */
+.l-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: var(--dark);
+  color: #ffffff;
+  pointer-events: all;
+  will-change: transform, border-radius;
 }
-.aw.is-on .aw-glint { animation: am-glint .6s var(--ease) 1.38s both; }
-@keyframes am-glint {
-  0%   { opacity: 0; transform: translate3d(var(--d3x), var(--d3y), 0) scale(.15); }
-  28%  { opacity: 1; transform: translate3d(var(--d3x), var(--d3y), 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(var(--d3x), var(--d3y), 0) scale(1.7); }
+.l-curtain-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.l-curtain-brand {
+  font-family: 'Krona One', var(--ui);
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: -0.04em;
+}
+.l-curtain-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+.l-curtain--intro {
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.72s var(--ease-curtain), border-radius 0.72s var(--ease-curtain);
+}
+.l-curtain--intro.is-lifting {
+  transform: translate3d(0, -104%, 0);
+  border-bottom-left-radius: 36px;
+  border-bottom-right-radius: 36px;
+  pointer-events: none;
+}
+.l-curtain--route.is-entering {
+  animation: l-curtain-in 0.42s var(--ease-curtain) both;
+}
+.l-curtain--route.is-leaving {
+  animation: l-curtain-out 0.54s var(--ease-curtain) both;
+  pointer-events: none;
+}
+@keyframes l-curtain-in {
+  from { transform: translate3d(0, 102%, 0); border-top-left-radius: 36px; border-top-right-radius: 36px; }
+  to   { transform: translate3d(0, 0, 0); border-radius: 0; }
+}
+@keyframes l-curtain-out {
+  from { transform: translate3d(0, 0, 0); border-radius: 0; }
+  to   { transform: translate3d(0, -104%, 0); border-bottom-left-radius: 36px; border-bottom-right-radius: 36px; }
 }
 
-/* ---------- Motion (брендбук: «One dot moves. Never two.») ---------- */
+/* 2. SplitText Masked Baseline Reveal (words & chars) */
+.l-split { display: inline; }
+.l-split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+.l-split-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 118%, 0) rotate(2.2deg);
+  transform-origin: left bottom;
+  transition: transform 0.88s var(--ease), opacity 0.65s var(--ease);
+  transition-delay: var(--l-delay, 0ms);
+  will-change: transform, opacity;
+}
+.l-split.is-in .l-split-inner {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+/* 3. Slot-Roll Hover Text (single line & per-character wave) */
+.l-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.2;
+  vertical-align: top;
+}
+.l-roll-top,
+.l-roll-bot {
+  display: block;
+  transition: transform 0.48s var(--ease);
+  will-change: transform;
+}
+.l-roll-bot {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+}
+.l-roll-host:hover .l-roll-top,
+.l-roll-host:focus-visible .l-roll-top,
+.l-roll:hover .l-roll-top {
+  transform: translate3d(0, -102%, 0);
+}
+.l-roll-host:hover .l-roll-bot,
+.l-roll-host:focus-visible .l-roll-bot,
+.l-roll:hover .l-roll-bot {
+  transform: translate3d(0, -100%, 0);
+}
+
+.l-roll--chars {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+.l-roll-ch {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.15;
+}
+.l-roll-ch .l-roll-top,
+.l-roll-ch .l-roll-bot {
+  transition: transform 0.52s var(--ease);
+  transition-delay: calc(var(--ci, 0) * 18ms);
+}
+
+/* 4. Signature Lusion Pill Button (dot -> arrow morph + slot roll) */
+.l-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.42s var(--ease), color 0.42s var(--ease), transform 0.35s var(--ease), border-color 0.42s var(--ease);
+}
+.l-btn:active { transform: scale(0.96); }
+.l-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.l-btn-sm { height: 36px; padding: 0 16px; font-size: 11px; letter-spacing: 0.08em; }
+
+.l-btn-dark { background: var(--graphite); color: #ffffff; }
+.l-btn-dark:hover, .l-btn-dark:focus-visible { background: var(--sig); color: #ffffff; }
+
+.l-btn-light { background: #ffffff; color: var(--graphite); border: 1px solid rgba(20, 23, 28, 0.08); }
+.l-btn-light:hover, .l-btn-light:focus-visible { background: var(--sig); color: #ffffff; border-color: var(--sig); }
+
+.l-btn-ghost { background: transparent; color: var(--ink); padding: 0 10px; }
+.l-btn-ghost:hover, .l-btn-ghost:focus-visible { color: var(--sig); }
+
+.l-btn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sig);
+  flex: none;
+  transition: transform 0.42s var(--ease), opacity 0.3s var(--ease), background 0.3s var(--ease);
+}
+.l-btn-dark .l-btn-dot { background: #ffffff; }
+.l-btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  margin-left: -14px;
+  opacity: 0;
+  transform: translate3d(-8px, 0, 0);
+  transition: transform 0.42s var(--ease), opacity 0.32s var(--ease), margin 0.42s var(--ease);
+}
+.l-btn:hover .l-btn-dot,
+.l-btn:focus-visible .l-btn-dot {
+  transform: scale(0);
+  opacity: 0;
+}
+.l-btn:hover .l-btn-arrow,
+.l-btn:focus-visible .l-btn-arrow {
+  margin-left: 0;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* 5. Hero Cinema Frame Mask Reveal */
+.l-hero-frame {
+  clip-path: inset(8% 3% 8% 3% round 30px);
+  transform: scale(0.95);
+  opacity: 0;
+  transition: clip-path 1.1s var(--ease), transform 1.15s var(--ease), opacity 0.7s var(--ease);
+  will-change: clip-path, transform, opacity;
+}
+.l-hero-frame.is-in {
+  clip-path: inset(0% 0% 0% 0% round 22px);
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* 6. Media Card Clip-Path & Inner Zoom Settle */
+.l-media-reveal {
+  clip-path: inset(12% 0% 0% 0% round 20px);
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition: clip-path 1s var(--ease), transform 0.95s var(--ease), opacity 0.7s var(--ease);
+  will-change: clip-path, transform, opacity;
+}
+.l-media-reveal.is-in {
+  clip-path: inset(0% 0% 0% 0% round 20px);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.l-media-reveal-inner {
+  transform: scale(1.08);
+  transition: transform 1.2s var(--ease);
+  will-change: transform;
+}
+.l-media-reveal.is-in .l-media-reveal-inner {
+  transform: scale(1);
+}
+
+/* 7. Hairline Draw */
+.l-line-draw {
+  height: 1px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.95s var(--ease);
+}
+.l-line-draw.is-in {
+  transform: scaleX(1);
+}
+
+/* 8. Right-Edge Vertical Scroll Progress Rail (lusion.co) */
+.l-scroll-rail {
+  position: fixed;
+  right: 10px;
+  top: 50%;
+  z-index: 60;
+  transform: translateY(-50%);
+  pointer-events: none;
+  display: none;
+}
+@media (min-width: 1024px) {
+  .l-scroll-rail { display: block; }
+}
+.l-scroll-track {
+  width: 3px;
+  height: 112px;
+  border-radius: 99px;
+  background: rgba(20, 23, 28, 0.12);
+  overflow: hidden;
+}
+.l-scroll-thumb {
+  width: 100%;
+  height: 28%;
+  border-radius: 99px;
+  background: var(--graphite);
+  will-change: transform;
+}
+
+/* ---------- Legacy Motion & UI (compatible with /admin & Showcase) ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes lift { 0%,100% { transform: none } 30% { transform: translateY(-.45em) } 60% { transform: translate(.12em,-.45em) } 85% { transform: translateY(.02em) } }
-@keyframes flyby { 0% { transform: none; opacity: 1 } 45% { transform: translateX(2.5em); opacity: 0 } 55% { transform: translateX(-2.5em); opacity: 0 } 100% { transform: none; opacity: 1 } }
-@keyframes rec { 0%,100% { opacity: 1 } 25%,75% { opacity: .12 } 50% { opacity: 1 } }
-@keyframes fadeUp { from { opacity: 0; transform: translateY(16px) } }
-.m-lift { animation: lift 1.6s var(--ease); }
-.m-flyby { animation: flyby 1.8s var(--ease); }
+@keyframes lift { 0%,100% { transform: none } 30% { transform: translateY(-.42em) } 60% { transform: translate(.1em,-.42em) } 85% { transform: translateY(.02em) } }
+@keyframes flyby { 0% { transform: none; opacity: 1 } 45% { transform: translateX(2.4em); opacity: 0 } 55% { transform: translateX(-2.4em); opacity: 0 } 100% { transform: none; opacity: 1 } }
+@keyframes rec { 0%,100% { opacity: 1 } 50% { opacity: .2 } }
+@keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 18px, 0) } }
+.m-lift { animation: lift 1.5s var(--ease); }
+.m-flyby { animation: flyby 1.7s var(--ease); }
 .m-rec { animation: rec 1.6s ease-in-out; }
-.enter { animation: fadeUp .8s var(--ease) both; }
-.reveal { opacity: 0; transform: translateY(40px); transition: opacity 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+.enter { animation: fadeUp .75s var(--ease) both; }
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 30px, 0);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+  transition-delay: calc(var(--d, 0) * 85ms);
+}
 .reveal.in { opacity: 1; transform: none; }
 
-/* ---------- UI ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 26px;
-  border-radius: var(--r-pill); font-size: 17px; font-weight: 500; white-space: nowrap;
-  transition: transform .4s var(--ease), background .3s, opacity .3s;
+  border-radius: var(--r-pill); font-size: 16px; font-weight: 500; white-space: nowrap;
+  transition: transform .4s var(--ease), background .3s var(--ease), color .3s var(--ease), opacity .3s;
 }
 .btn:active { transform: scale(.96); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-dark { background: var(--graphite); color: #fff; }
-.btn-dark:hover { background: #262a31; }
+.btn-dark:hover { background: var(--sig); }
 .btn-light { background: #fff; color: var(--graphite); }
+.btn-light:hover { background: var(--sig); color: #fff; }
 .btn-ghost { padding: 0 12px; color: var(--ink); }
-.btn-ghost:hover { text-decoration: underline; }
-.btn-sm { height: 32px; padding: 0 16px; font-size: 14px; }
+.btn-ghost:hover { color: var(--sig); }
+.btn-sm { height: 34px; padding: 0 16px; font-size: 14px; }
 .btn-signal { background: var(--sig); color: #fff; }
-/* «← Back» в шапке Work / Showreel: тихая кнопка, сигнальный акцент при наведении */
-.btn-back { padding: 0 10px; gap: 6px; color: var(--ink-2); transition: color .3s var(--ease), transform .4s var(--ease); }
+.btn-back { padding: 0 10px; gap: 6px; color: var(--ink-2); }
 .btn-back:hover, .btn-back:focus-visible { color: var(--sig); }
 .btn-back .arr { display: inline-block; transition: transform .4s var(--ease); }
 .btn-back:hover .arr { transform: translateX(-3px); }
 
-.seg { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 4px; border-radius: var(--r-pill); background: var(--light); scrollbar-width: none; }
-.seg button { height: 38px; padding: 0 18px; border-radius: var(--r-pill); font-size: 15px; color: var(--ink-2); white-space: nowrap; transition: all .35s var(--ease); }
+.seg { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 4px; border-radius: var(--r-pill); background: var(--light); border: 1px solid var(--line); scrollbar-width: none; }
+.seg button { height: 36px; padding: 0 16px; border-radius: var(--r-pill); font-size: 14px; color: var(--ink-2); white-space: nowrap; transition: all .35s var(--ease); }
 .seg button:hover { color: var(--ink); }
-.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.seg button.on { background: var(--graphite); color: #fff; }
 .on-light .seg { background: #fff; }
 .on-light .seg button.on { background: var(--graphite); color: #fff; }
 
 .input {
-  width: 100%; height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px;
-  background: #fff; font-size: 17px; transition: border-color .2s, box-shadow .2s;
+  width: 100%; height: 54px; padding: 0 18px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; font-size: 16px; transition: border-color .25s var(--ease);
 }
-textarea.input { height: auto; min-height: 120px; padding: 16px 18px; resize: vertical; }
-.input:focus { outline: 0; border-color: var(--graphite); box-shadow: 0 0 0 4px rgba(20,23,28,.08); }
+textarea.input { height: auto; min-height: 112px; padding: 14px 18px; resize: vertical; }
+.input:focus { outline: 0; border-color: var(--graphite); }
 .input-sm { height: 42px; font-size: 15px; border-radius: 10px; padding: 0 12px; }
 textarea.input-sm { min-height: 80px; padding: 10px 12px; }
 
+.input-ed {
+  width: 100%; height: 52px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: transparent; font-size: 17px; color: var(--ink);
+  transition: border-color .3s var(--ease);
+}
+.input-ed::placeholder { color: var(--ink-3); }
+.input-ed:focus { outline: 0; border-bottom-color: var(--sig); }
+textarea.input-ed { height: auto; min-height: 92px; padding: 14px 2px; resize: vertical; }
+
 .label { font-size: 15px; color: var(--ink-2); margin-bottom: 14px; }
 .note { font-size: 14px; color: var(--ink-3); }
-.tag { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--sig); }
-.h2 { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -.045em; line-height: 1.02; }
-.lead { font-size: var(--fs-lead); line-height: 1.3; letter-spacing: -.02em; }
-.sec { padding: 170px 22px; }
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--sig);
+}
+.h2 { font-size: var(--fs-h2); font-weight: 500; letter-spacing: -.045em; line-height: .98; }
+.lead { font-size: var(--fs-lead); line-height: 1.32; letter-spacing: -.02em; }
+.sec { padding: 148px 22px; }
+section[id] { scroll-margin-top: 64px; }
 .alt { background: var(--light); }
 .bg-footage { background: var(--footage); }
 .font-mono-brand { font-family: var(--mono); }
 
-/* HUD (раздел One take) */
-.hud { position: absolute; z-index: 2; top: 76px; font: 13px/1 var(--mono); letter-spacing: .06em; color: rgba(255,255,255,.75); }
-.hud b { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sig); margin-right: 8px; animation: rec 1.6s infinite; }
+.hud { position: absolute; z-index: 2; top: 76px; font: 12px/1 var(--mono); letter-spacing: .08em; color: rgba(255,255,255,.75); }
+.hud b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--sig); margin-right: 8px; animation: rec 1.6s infinite; }
 
-/* Boarding pass (раздел Language → форма заявки) */
-.bp-small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.bp-small { display: block; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
 .bp-route-line { flex: 1; height: 1px; background: var(--line); position: relative; }
 .bp-route-line::after { content: ''; position: absolute; right: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--sig); }
 
 .toast {
   position: fixed; left: 50%; bottom: 32px; z-index: 80; padding: 14px 24px; border-radius: var(--r-pill);
-  background: var(--graphite); color: #fff; font-size: 15px; transform: translate(-50%, 140%); opacity: 0;
+  background: var(--graphite); color: #fff; font-size: 14px; transform: translate(-50%, 140%); opacity: 0;
   transition: all .5s var(--ease); pointer-events: none; max-width: calc(100vw - 32px); text-align: center;
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal, .l-split-inner, .l-media-reveal, .l-hero-frame, .l-line-draw {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .l-media-reveal-inner { transform: none !important; }
   .aw .wm-l { opacity: 1; }
-  .aw-mark, .aw-drone, .aw-glint { display: none; }
+  .aw-mark, .aw-drone, .aw-glint, .l-curtain { display: none !important; }
   html { scroll-behavior: auto; }
 }
