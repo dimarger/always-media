@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { ExpandingReel, MediaReveal, ScrollRibbon } from '../motion/ScrollChoreography';
 import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
+import TiltCard from '../motion/TiltCard';
+import { gsap } from '../motion/gsap';
+import { isMotionDisabled } from '../motion/useInViewOnce';
 import { useTransitionNavigate } from '../motion/PageTransition';
+import Reveal from './Reveal';
 import VideoPlayer from './VideoPlayer';
 import Overlay from './Overlay';
 import { COPY } from '../lib/content';
@@ -19,13 +23,36 @@ export default function Works({ settings, projects }: { settings: SiteSettings; 
   const [active, setActive] = useState<Project | null>(null);
   const [reelOpen, setReelOpen] = useState(false);
   const { goTo } = useTransitionNavigate();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  // Scrubbed image parallax inside every project card (inner layer is oversized
+  // by 16% so ±7% travel never exposes an edge).
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    if (!section || isMotionDisabled()) return;
+    const ctx = gsap.context(() => {
+      const layers = gsap.utils.toArray<HTMLElement>('[data-parallax]', section);
+      layers.forEach((layer) => {
+        gsap.fromTo(
+          layer,
+          { yPercent: -7 },
+          {
+            yPercent: 7,
+            ease: 'none',
+            scrollTrigger: { trigger: layer.parentElement ?? layer, start: 'top bottom', end: 'bottom top', scrub: true },
+          },
+        );
+      });
+    }, section);
+    return () => ctx.revert();
+  }, [projects.length]);
 
   const reelVideo = parseVideo(settings.showreel_url);
   const reelSrc = reelVideo.kind === 'file' ? reelVideo.src : undefined;
   const reelPoster = filledUrl(settings.showreel_poster_url) ?? youtubeThumb(reelVideo);
 
   return (
-    <section id="work" className="sec relative bg-light">
+    <section id="work" ref={sectionRef} className="sec relative bg-light">
       {/* Bold Ideas / Studio statement with scroll-drawn Signal Red ribbon */}
       <div className="relative mx-auto max-w-wrap pb-8 pt-6">
         <ScrollRibbon />
@@ -45,20 +72,16 @@ export default function Works({ settings, projects }: { settings: SiteSettings; 
 
           <div className="mt-12 grid items-end gap-8 md:grid-cols-[1fr_1.05fr]">
             <div className="hidden md:block" aria-hidden="true" />
-            <div>
+            <Reveal d={1}>
               <p className="text-[clamp(17px,1.5vw,21px)] leading-[1.45] text-ink-2">
-                <SplitText
-                  text="We combine precision FPV piloting, cinematography and post-production to turn spaces, venues and events into uninterrupted single-take films."
-                  delay={120}
-                  step={20}
-                />
+                We combine precision FPV piloting, cinematography and post-production to turn spaces, venues and events into uninterrupted single-take films.
               </p>
               <div className="mt-7">
                 <LusionButton type="button" variant="light" onClick={() => goTo('/showreel')}>
                   Open Showreel
                 </LusionButton>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>
@@ -84,48 +107,53 @@ export default function Works({ settings, projects }: { settings: SiteSettings; 
             const cat = p.category ? p.category.toUpperCase() : 'FPV • ONE TAKE';
             return (
               <div key={p.id} className={i % 2 === 1 ? 'sm:mt-10' : ''}>
-                <button
-                  type="button"
-                  onClick={() => setActive(p)}
-                  className="l-roll-host group block w-full text-left"
-                  aria-label={`Play: ${p.title}`}
-                >
-                  <MediaReveal delay={(i % 2) * 110}>
-                    <div className="bg-footage relative aspect-[16/10] overflow-hidden rounded-[20px]">
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-brand will-change-transform group-hover:scale-[1.05]"
-                        />
-                      ) : v.kind === 'file' ? (
-                        <video
-                          src={v.src}
-                          muted
-                          playsInline
-                          preload="metadata"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-brand will-change-transform group-hover:scale-[1.05]"
-                        />
-                      ) : null}
-                      <span className="absolute bottom-4 left-4 grid h-11 w-11 place-items-center rounded-full bg-white text-graphite opacity-90 transition-all duration-500 ease-brand group-hover:scale-110 group-hover:bg-signal group-hover:text-white group-hover:opacity-100">
-                        <svg viewBox="0 0 20 20" className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden="true">
-                          <path d="M6 4l10 6-10 6z" />
-                        </svg>
-                      </span>
-                    </div>
-                  </MediaReveal>
+                <TiltCard className="h-full" max={6}>
+                  <button
+                    type="button"
+                    onClick={() => setActive(p)}
+                    className="l-roll-host am-tilt-3d group block w-full text-left"
+                    aria-label={`Play: ${p.title}`}
+                  >
+                    <MediaReveal delay={(i % 2) * 110}>
+                      <div className="bg-footage relative aspect-[16/10] overflow-hidden rounded-[20px]">
+                        {thumb ? (
+                          <div className="am-parallax absolute inset-[-8%]" data-parallax>
+                            <img
+                              src={thumb}
+                              alt=""
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-brand will-change-transform group-hover:scale-[1.06]"
+                            />
+                          </div>
+                        ) : v.kind === 'file' ? (
+                          <video
+                            src={v.src}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-brand will-change-transform group-hover:scale-[1.06]"
+                          />
+                        ) : null}
+                        <span className="am-glare" aria-hidden="true" />
+                        <span className="absolute bottom-4 left-4 grid h-11 w-11 place-items-center rounded-full bg-white text-graphite opacity-90 transition-all duration-500 ease-brand group-hover:scale-110 group-hover:bg-signal group-hover:text-white group-hover:opacity-100">
+                          <svg viewBox="0 0 20 20" className="ml-0.5 h-4 w-4" fill="currentColor" aria-hidden="true">
+                            <path d="M6 4l10 6-10 6z" />
+                          </svg>
+                        </span>
+                      </div>
+                    </MediaReveal>
 
-                  <div className="mt-4 px-1">
-                    <p className="font-mono-brand text-[11px] uppercase tracking-[.12em] text-ink-3">
-                      <ScrambleText text={cat} />
-                    </p>
-                    <p className="mt-1.5 text-[clamp(22px,2.4vw,30px)] font-medium tracking-[-.03em] text-ink">
-                      <RollText text={p.title} perChar />
-                    </p>
-                    {p.client && <p className="mt-0.5 text-[14px] text-ink-2">{p.client}</p>}
-                  </div>
-                </button>
+                    <div className="am-tilt-depth mt-4 px-1">
+                      <p className="font-mono-brand text-[11px] uppercase tracking-[.12em] text-ink-3">
+                        <ScrambleText text={cat} />
+                      </p>
+                      <p className="mt-1.5 text-[clamp(22px,2.4vw,30px)] font-medium tracking-[-.03em] text-ink">
+                        <RollText text={p.title} perChar />
+                      </p>
+                      {p.client && <p className="mt-0.5 text-[14px] text-ink-2">{p.client}</p>}
+                    </div>
+                  </button>
+                </TiltCard>
               </div>
             );
           })}

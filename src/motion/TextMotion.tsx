@@ -1,9 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
-import { prefersReducedMotion, useInViewOnce } from './useInViewOnce';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+import { gsap } from './gsap';
+import { isMotionDisabled, useInViewOnce } from './useInViewOnce';
 
 /**
- * Lusion-style SplitText reveal: words or characters slide upward out of
- * overflow-hidden baseline masks with subtle rotation and elastic ease-out-expo.
+ * Kinetic SplitText reveal powered by GSAP.
+ * Words / characters rise out of overflow-hidden masks: translateY(118%) →
+ * 0 with a slight skew + rotate on entry, staggered with the house curve
+ * cubic-bezier(0.16, 1, 0.3, 1) (`amOut`). No fade-in, no linear easing.
  */
 export function SplitText({
   text,
@@ -24,16 +36,57 @@ export function SplitText({
   const { ref, inView } = useInViewOnce<HTMLSpanElement>(0.12);
   const shown = active !== undefined ? active : inView;
   const tokens = mode === 'chars' ? Array.from(text) : text.split(' ');
-  const staggerMs = step ?? (mode === 'chars' ? 24 : 52);
+  const staggerS = (step ?? (mode === 'chars' ? 24 : 52)) / 1000;
+  const delayS = delay / 1000;
+
+  // Initial masked state (GSAP owns the inline transform; CSS only masks).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const inners = Array.from(el.querySelectorAll<HTMLElement>('.l-split-inner'));
+    if (inners.length === 0) return;
+    if (isMotionDisabled()) {
+      gsap.set(inners, { clearProps: 'all' });
+      return;
+    }
+    gsap.set(inners, {
+      yPercent: 118,
+      skewY: mode === 'chars' ? 5 : 3,
+      rotate: mode === 'words' ? 1.6 : 0,
+      opacity: 0,
+      transformOrigin: '0% 100%',
+    });
+  }, [text, mode, ref]);
+
+  useEffect(() => {
+    if (!shown) return;
+    const el = ref.current;
+    if (!el) return;
+    const inners = Array.from(el.querySelectorAll<HTMLElement>('.l-split-inner'));
+    if (inners.length === 0 || isMotionDisabled()) return;
+
+    const tween = gsap.to(inners, {
+      yPercent: 0,
+      skewY: 0,
+      rotate: 0,
+      opacity: 1,
+      duration: mode === 'chars' ? 1.05 : 1.2,
+      ease: 'amOut',
+      stagger: staggerS,
+      delay: delayS,
+      overwrite: 'auto',
+      onComplete: () => gsap.set(inners, { clearProps: 'transform,skewY,rotate,opacity' }),
+    });
+    return () => {
+      tween.kill();
+    };
+  }, [shown, text, mode, staggerS, delayS, ref]);
 
   return (
     <span ref={ref} className={`l-split ${shown ? 'is-in' : ''} ${className}`.trim()}>
       {tokens.map((tok, i) => (
         <span key={`${tok}-${i}`} className="l-split-mask">
-          <span
-            className="l-split-inner"
-            style={{ '--l-delay': `${delay + i * staggerMs}ms` } as CSSProperties}
-          >
+          <span className="l-split-inner" style={{ '--l-delay': `${delay + i * (step ?? (mode === 'chars' ? 24 : 52))}ms` } as CSSProperties}>
             {tok === ' ' ? '\u00A0' : tok}
             {mode === 'words' && i < tokens.length - 1 ? '\u00A0' : ''}
           </span>
@@ -46,7 +99,7 @@ export function SplitText({
 const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+-*';
 
 /**
- * Lusion-style Scramble / Decode label (e.g. category tags above work cards).
+ * Scramble / Decode label (e.g. category tags above work cards).
  * Decodes from random glyphs into the real text left-to-right on viewport entry.
  */
 export function ScrambleText({
@@ -63,7 +116,7 @@ export function ScrambleText({
   const hasPlayed = useRef(false);
 
   const runScramble = useCallback(() => {
-    if (prefersReducedMotion() || !text) {
+    if (isMotionDisabled() || !text) {
       setDisplay(text);
       return;
     }
@@ -108,9 +161,9 @@ export function ScrambleText({
 }
 
 /**
- * Lusion slot-roll hover text: two stacked text layers inside an overflow mask.
+ * Slot-roll hover text: two stacked text layers inside an overflow mask.
  * Wrap inside any parent with class `.l-roll-host` (or hover directly).
- * With `perChar`, each character cascades in a smooth wave like Lusion project titles.
+ * With `perChar`, each character cascades in a smooth wave.
  */
 export function RollText({
   text,
@@ -154,8 +207,9 @@ interface LusionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Signature Lusion pill button with animated Signal Red / crisp dot-to-arrow morph
- * and vertical slot-roll label on hover.
+ * Signature pill button: magnetic hover (pointer-attracted via GSAP quickTo),
+ * pointer-following spotlight (`--mx/--my`), Signal Red dot → arrow morph and
+ * vertical slot-roll label. All motion respects reduced motion.
  */
 export function LusionButton({
   children,
@@ -165,6 +219,63 @@ export function LusionButton({
   className = '',
   ...rest
 }: LusionButtonProps) {
+  const ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (isMotionDisabled() || !window.matchMedia('(pointer: fine)').matches) return;
+
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.55, ease: 'power3.out' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.55, ease: 'power3.out' });
+    // `scale` is a split/special property — quickTo cannot reset it, so it is tweened directly.
+    const scaleTo = (value: number, duration = 0.45) =>
+      gsap.to(el, { scale: value, duration, ease: 'power3.out', overwrite: 'auto' });
+
+    const onMove = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      const relX = e.clientX - r.left;
+      const relY = e.clientY - r.top;
+      el.style.setProperty('--mx', `${relX.toFixed(1)}px`);
+      el.style.setProperty('--my', `${relY.toFixed(1)}px`);
+      xTo((relX - r.width / 2) * 0.34);
+      yTo((relY - r.height / 2) * 0.52);
+    };
+    const onEnter = () => {
+      scaleTo(1.045);
+      el.style.setProperty('--spot', '1');
+    };
+    const onLeave = () => {
+      xTo(0);
+      yTo(0);
+      scaleTo(1);
+      el.style.setProperty('--spot', '0');
+    };
+    const onDown = () => scaleTo(0.955, 0.25);
+    const onUp = () => scaleTo(1.045, 0.3);
+
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerenter', onEnter);
+    el.addEventListener('pointerleave', onLeave);
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onLeave);
+
+    return () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerenter', onEnter);
+      el.removeEventListener('pointerleave', onLeave);
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onLeave);
+      gsap.killTweensOf(el);
+      gsap.set(el, { clearProps: 'transform' });
+      el.style.removeProperty('--mx');
+      el.style.removeProperty('--my');
+      el.style.removeProperty('--spot');
+    };
+  }, []);
+
   const variantCls =
     variant === 'light'
       ? 'l-btn-light'
@@ -175,9 +286,11 @@ export function LusionButton({
 
   return (
     <button
+      ref={ref}
       className={`l-btn l-roll-host ${variantCls} ${sizeCls} ${className}`.trim()}
       {...rest}
     >
+      <span className="l-btn-spot" aria-hidden="true" />
       {dot && <span className="l-btn-dot" aria-hidden="true" />}
       <RollText text={children} />
       <span className="l-btn-arrow" aria-hidden="true">

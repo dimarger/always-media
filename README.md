@@ -57,10 +57,20 @@ React 18 + TypeScript + Vite + Tailwind CSS · Supabase (БД, Auth, Storage, Ed
 │  ├─ admin/                           # Login, LeadsTab, ProjectsTab, PackagesTab, SettingsTab, MediaInput
 │  ├─ pages/Home.tsx, pages/Admin.tsx
 │  ├─ lib/ (supabase, types, defaults, content, media), hooks/useSiteData.ts
+│  ├─ motion/                          # GSAP + Lenis: smoothScroll, TiltCard, TextMotion, ScrollChoreography, PageTransition
 │  └─ App.tsx                          # HashRouter: / и /admin
 ├─ vite.config.ts                      # base: './'
 └─ .env.example
 ```
+
+### Motion & Hero (v3)
+
+- **Hero — кинематографичный «бампер»**: полноэкранное видео на фоне (`public/hero-fpv.mp4`, 1920×1080, 13 c, без звука, ~4.3 МБ; постер `public/hero-fpv-poster.jpg`) — монтаж реальных аэросъёмок (туманный лес → каньон с рекой → прибрежные скалы → каньон). Сначала по центру появляется титульная карточка: слоган шрифтом `Instrument Serif` italic (маска + подъём слов через GSAP `SplitText`, тонкая линия), шапка и UI в этот момент скрыты. Затем карточка уходит вверх, кадр светлеет (`am-hero-dim` 0.82 → 0.24), видео продолжает крутиться в фоне, а внизу появляются CTA и «Scroll to explore». Видео ставится на паузу вне вьюпорта и на скрытой вкладке. Своё видео можно задать в `/admin` полем `hero_video_url` (прямая ссылка на файл). При `prefers-reduced-motion` / Skip — статичный постер без автоплея и без сцены.
+- **Lenis + GSAP** (`src/motion/smoothScroll.ts`, `gsap.ts`): инерционный скролл через `gsap.ticker`, синхронизированный со `ScrollTrigger`; кастомные кривые `amOut` (`cubic-bezier(0.16,1,0.3,1)`), `amInOut`, `amBack`; блокировки скролла для интро-шторки и оверлеев; авто-отключение при `prefers-reduced-motion` / Skip.
+- **Скролл-сцены**: `OneTake` — pin + scrub (полётная траектория, телеметрия), `Packages` — pin + горизонтальный scrub (на мобильных/при reduced-motion — вертикальный стек), `ExpandingReel` / `MediaReveal` / `LineReveal` / `ScrollRibbon` — `ScrollTrigger` scrub.
+- **Микроинтерактив**: магнитные кнопки `LusionButton` со спотлайтом, 3D-tilt карточек шоукейса (`TiltCard`) с параллаксом изображений. Системный курсор ОС (кастомный курсор убран).
+- **Шрифты**: Inter + JetBrains Mono + Instrument Serif подключены в `index.html`.
+- **Ассеты героя**: футаж — Mixkit Free License (клипы 50869, 41401, 36615), нарезан и сведён в ffmpeg (кроссфейды 0.35 c, лёгкий грейд). При замене на собственную съёмку просто положите файл в `public/` или укажите URL в админке.
 
 ---
 

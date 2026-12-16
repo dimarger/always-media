@@ -1,4 +1,4 @@
-import BrandLogo from './BrandLogo';
+import WingedLogo from './WingedLogo';
 import { LineReveal } from '../motion/ScrollChoreography';
 import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
 import { COPY } from '../lib/content';
@@ -21,16 +21,13 @@ export default function Footer({ settings, onBookClick }: { settings: SiteSettin
 
   return (
     <footer className="bg-dark text-white">
-      <section className="mx-auto max-w-wrap px-[22px] pb-24 pt-[170px] text-center">
-        <BrandLogo
-          id={settings.active_logo}
-          variants={settings.logo_variants}
-          version="stop"
-          uppercase={settings.logo_case === 'upper'}
-          animation={['idle', 'hover']}
-          size="clamp(44px, 8.5vw, 122px)"
+      <section className="mx-auto max-w-wrap px-[22px] pb-24 pt-[130px] text-center">
+        <WingedLogo
+          mode="ambient"
+          tone="dark"
+          className="mx-auto w-[min(84vw,520px)]"
         />
-        <h2 className="mt-10 text-[length:var(--fs-lead)] font-medium text-white/85">
+        <h2 className="mt-6 text-[length:var(--fs-lead)] font-medium text-white/85">
           <SplitText text={COPY.tagline} mode="words" />
         </h2>
         <div className="mt-9 flex flex-wrap justify-center gap-4">

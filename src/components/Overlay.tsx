@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { lockScroll, unlockScroll } from '../motion/smoothScroll';
 
 /** Глобальное событие «закрыть все оверлеи» — его шлёт логотип в шапке. */
 export const CLOSE_OVERLAYS = 'am:close-overlays';
@@ -61,11 +62,13 @@ export default function Overlay({
     window.addEventListener(CLOSE_OVERLAYS, close);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    lockScroll('overlay');
     closeBtnRef.current?.focus({ preventScroll: true });
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener(CLOSE_OVERLAYS, close);
       document.body.style.overflow = prevOverflow;
+      unlockScroll('overlay');
       stopMedia(root);
     };
   }, [close]);

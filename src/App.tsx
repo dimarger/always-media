@@ -5,12 +5,14 @@ import Showcase from './pages/Showcase';
 import Admin from './pages/Admin';
 import { PageTransitionProvider } from './motion/PageTransition';
 import { ScrollProgressBar } from './motion/ScrollChoreography';
+import SmoothScroll from './motion/SmoothScrollBridge';
 
-/** HashRouter + Lusion-style page transition curtain & right-edge scroll rail. */
+/** HashRouter + Lenis inertial scroll, page transition curtain and right-edge scroll rail. */
 export default function App() {
   return (
     <HashRouter>
       <PageTransitionProvider>
+        <SmoothScroll />
         <ScrollProgressBar />
         <Routes>
           <Route path="/" element={<Home />} />

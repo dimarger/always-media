@@ -12,6 +12,12 @@ export const COPY = {
   tagline: 'Book your flight.',
   /** Фирменный слоган (принцип брендбука) — над кнопкой в hero. */
   slogan: 'Modest words. Spectacular footage.',
+  /** Короткая подпись под вордмарком в шапке (антиква-курсив, без «техно-слоганов»). */
+  headerTag: 'One flight. No cuts.',
+  /** Вращающееся кольцо поверх видео в hero: только бренд (фраза — отдельной строкой). */
+  heroRing: 'ALWAYS.MEDIA + ALWAYS.MEDIA + ALWAYS.MEDIA + ALWAYS.MEDIA + ',
+  /** Отдельная фраза в hero (антиква-курсив, слева над кнопкой). */
+  freedom: 'We create freedom.',
   ctaLabel: 'Book your flight',
   work: { tag: 'New work', title: 'Departures.' },
   plans: { tag: 'The package', title: 'Flight plan.' },

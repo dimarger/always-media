@@ -8,14 +8,21 @@ import LeadForm from '../components/LeadForm';
 import Footer from '../components/Footer';
 import { useToast } from '../components/Toast';
 import { useHebrewFont, useSiteData } from '../hooks/useSiteData';
+import { useTransitionNavigate } from '../motion/PageTransition';
 import { scrollToId } from '../lib/media';
 
 export default function Home() {
   const { settings, projects, packages, loading, error } = useSiteData();
+  const { registerPreloadVideos } = useTransitionNavigate();
   const { toast, node } = useToast();
   const [plan, setPlan] = useState('');
 
   useHebrewFont(settings.hebrew_font);
+
+  // Queue future 4K footage URLs into the intro preloader automatically
+  useEffect(() => {
+    registerPreloadVideos([settings.hero_video_url, settings.showreel_url]);
+  }, [registerPreloadVideos, settings.hero_video_url, settings.showreel_url]);
 
   useEffect(() => {
     document.title = 'always.media · Book your flight.';

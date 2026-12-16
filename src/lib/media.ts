@@ -1,3 +1,4 @@
+import { scrollToTarget } from '../motion/smoothScroll';
 import { PLACEHOLDER } from './content';
 
 /** true, если значение пустое или это заглушка «[Заполнить в /admin]». */
@@ -77,8 +78,12 @@ export function instagramLink(value: string): string | undefined {
 
 export function scrollToId(id: string): void {
   if (id === 'top') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTarget(0, { offset: 0, duration: 1.3 });
     return;
   }
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const el = document.getElementById(id);
+  if (!el) return;
+  // Pinned scenes must land exactly on their top edge so the pin engages cleanly.
+  const offset = el.dataset.scrollAlign === 'top' ? 0 : -64;
+  scrollToTarget(el, { offset, duration: 1.6 });
 }

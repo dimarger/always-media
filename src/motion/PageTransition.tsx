@@ -1,17 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { prefersReducedMotion } from './useInViewOnce';
+import { startVideoPreload } from '../lib/videoPreloader';
+import { isMotionDisabled, prefersReducedMotion } from './useInViewOnce';
+import { resetScrollPosition, scrollToTarget } from './smoothScroll';
 
 interface TransitionCtx {
-  /** Navigate with Lusion-style curtain wipe transition between pages */
+  /** Navigate with smooth curtain transition between pages (instant when reduced motion is active) */
   goTo: (to: string) => void;
-  /** True once the initial page-open preloader curtain has lifted */
+  /** The site starts straight on the hero — kept for consumers that sync with the opening scene. */
   siteReady: boolean;
+  /** True when prefers-reduced-motion is active */
+  skipMotion: boolean;
+  /** Warm up heavy footage URLs in the background (never blocks the hero) */
+  registerPreloadVideos: (urls: readonly (string | undefined | null)[]) => void;
 }
 
 const Ctx = createContext<TransitionCtx>({
   goTo: () => undefined,
   siteReady: true,
+  skipMotion: false,
+  registerPreloadVideos: () => undefined,
 });
 
 export function useTransitionNavigate() {
@@ -20,68 +28,55 @@ export function useTransitionNavigate() {
 
 type CurtainPhase = 'idle' | 'entering' | 'leaving';
 
-/**
- * Motion-design page transition layer:
- * 1. Crisp initial preloader curtain (00 -> 100 in ~720ms) that lifts cleanly into Hero.
- * 2. Full-screen rounded curtain wipe between routes (/, /work, /showreel).
- * Skipped automatically for prefers-reduced-motion and /admin.
- */
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const reduced = prefersReducedMotion();
-  const skipPreloader = reduced || pathname.startsWith('/admin');
+  const initialInstant = isMotionDisabled();
 
-  const [siteReady, setSiteReady] = useState<boolean>(skipPreloader);
-  const [introVisible, setIntroVisible] = useState<boolean>(!skipPreloader);
-  const [introLifting, setIntroLifting] = useState<boolean>(false);
-  const [pct, setPct] = useState<number>(skipPreloader ? 100 : 0);
-
+  const [skipMotion] = useState<boolean>(initialInstant);
   const [phase, setPhase] = useState<CurtainPhase>('idle');
   const timersRef = useRef<number[]>([]);
+  const preloadUrlsRef = useRef<string[]>([]);
+  const preloadHandleRef = useRef<ReturnType<typeof startVideoPreload> | null>(null);
+  const preloadStartedRef = useRef(false);
 
   const clearTimers = () => {
     for (const id of timersRef.current) window.clearTimeout(id);
     timersRef.current = [];
   };
 
-  // Initial cinema curtain reveal on first visit
   useEffect(() => {
-    if (skipPreloader) return;
+    if (skipMotion) document.documentElement.classList.add('is-instant');
+  }, [skipMotion]);
 
-    const start = performance.now();
-    const countDuration = 580;
-    let raf = 0;
+  // Background warm-up only: the opening title card plays immediately, no preloader gate.
+  const registerPreloadVideos = useCallback((urls: readonly (string | undefined | null)[]) => {
+    const clean = urls.filter((u): u is string => Boolean(u && u.trim()));
+    if (clean.length === 0) return;
+    const merged = Array.from(new Set([...preloadUrlsRef.current, ...clean]));
+    preloadUrlsRef.current = merged;
+    if (preloadStartedRef.current) return;
+    preloadStartedRef.current = true;
+    preloadHandleRef.current = startVideoPreload(merged, 15000);
+  }, []);
 
-    const step = (now: number) => {
-      const p = Math.min(1, Math.max(0, (now - start) / countDuration));
-      const eased = 1 - Math.pow(1 - p, 3);
-      setPct(Math.round(eased * 100));
-      if (p < 1) {
-        raf = requestAnimationFrame(step);
-      } else {
-        setIntroLifting(true);
-        const t1 = window.setTimeout(() => setSiteReady(true), 160);
-        const t2 = window.setTimeout(() => setIntroVisible(false), 760);
-        timersRef.current.push(t1, t2);
-      }
-    };
-    raf = requestAnimationFrame(step);
-
-    return () => {
-      cancelAnimationFrame(raf);
+  useEffect(
+    () => () => {
       clearTimers();
-    };
-  }, [skipPreloader]);
+      preloadHandleRef.current?.cancel();
+    },
+    [],
+  );
 
   const goTo = useCallback(
     (to: string) => {
       if (to === pathname) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTarget(0, { offset: 0, duration: 1.2 });
         return;
       }
-      if (prefersReducedMotion() || to.startsWith('/admin') || pathname.startsWith('/admin')) {
+      if (isMotionDisabled() || prefersReducedMotion() || to.startsWith('/admin') || pathname.startsWith('/admin')) {
         navigate(to);
+        resetScrollPosition();
         return;
       }
 
@@ -90,41 +85,23 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
 
       const tSwap = window.setTimeout(() => {
         navigate(to);
-        window.scrollTo(0, 0);
+        resetScrollPosition();
         setPhase('leaving');
-      }, 420);
+      }, 400);
 
       const tDone = window.setTimeout(() => {
         setPhase('idle');
-      }, 960);
+      }, 920);
 
       timersRef.current.push(tSwap, tDone);
     },
     [navigate, pathname],
   );
 
-  useEffect(() => () => clearTimers(), []);
-
   return (
-    <Ctx.Provider value={{ goTo, siteReady }}>
+    <Ctx.Provider value={{ goTo, siteReady: true, skipMotion, registerPreloadVideos }}>
       {children}
 
-      {/* Initial site-open curtain */}
-      {introVisible && (
-        <div
-          className={`l-curtain l-curtain--intro ${introLifting ? 'is-lifting' : ''}`}
-          aria-hidden="true"
-        >
-          <div className="l-curtain-content">
-            <span className="l-curtain-brand">
-              always<span className="text-signal">.</span>media
-            </span>
-            <span className="l-curtain-pct">{String(pct).padStart(3, '0')}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Route-to-route motion transition curtain */}
       {phase !== 'idle' && (
         <div
           className={`l-curtain l-curtain--route ${phase === 'entering' ? 'is-entering' : 'is-leaving'}`}

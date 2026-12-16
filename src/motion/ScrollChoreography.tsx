@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { prefersReducedMotion, useInViewOnce } from './useInViewOnce';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { gsap } from './gsap';
+import { isMotionDisabled } from './useInViewOnce';
 
 /**
- * Minimal vertical scroll-progress rail pinned to the right edge (lusion.co signature).
+ * Minimal vertical scroll-progress rail pinned to the right edge.
  */
 export function ScrollProgressBar() {
   const thumbRef = useRef<HTMLDivElement>(null);
@@ -41,7 +42,9 @@ export function ScrollProgressBar() {
 }
 
 /**
- * Lusion-style masked clip-path + inner zoom-settle reveal for project cards and media.
+ * Masked clip-path + inner zoom-settle reveal driven by GSAP ScrollTrigger.
+ * The container opens from `inset(16% 0 0 0 round 24px)` while the media
+ * inside settles from 1.16 → 1 — a counter-zoom that reads as a camera settle.
  */
 export function MediaReveal({
   children,
@@ -52,14 +55,42 @@ export function MediaReveal({
   delay?: number;
   className?: string;
 }) {
-  const { ref, inView } = useInViewOnce<HTMLDivElement>(0.12);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || isMotionDisabled()) return;
+    const inner = el.querySelector<HTMLElement>('.l-media-reveal-inner');
+
+    const ctx = gsap.context(() => {
+      const trigger = { trigger: el, start: 'top 90%', once: true };
+      gsap.fromTo(
+        el,
+        { clipPath: 'inset(18% 0% 0% 0% round 26px)', y: 48, opacity: 0 },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 20px)',
+          y: 0,
+          opacity: 1,
+          duration: 1.3,
+          ease: 'amOut',
+          delay: delay / 1000,
+          scrollTrigger: trigger,
+        },
+      );
+      if (inner) {
+        gsap.fromTo(
+          inner,
+          { scale: 1.18 },
+          { scale: 1, duration: 1.8, ease: 'amOut', delay: delay / 1000, scrollTrigger: { ...trigger } },
+        );
+      }
+    }, el);
+
+    return () => ctx.revert();
+  }, [delay]);
 
   return (
-    <div
-      ref={ref}
-      className={`l-media-reveal ${inView ? 'is-in' : ''} ${className}`.trim()}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
+    <div ref={ref} className={`l-media-reveal ${className}`.trim()}>
       <div className="l-media-reveal-inner">{children}</div>
     </div>
   );
@@ -69,56 +100,69 @@ export function MediaReveal({
  * Animated 1px hairline divider that draws left-to-right on viewport entry.
  */
 export function LineReveal({ className = '', tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
-  const { ref, inView } = useInViewOnce<HTMLDivElement>(0.1);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || isMotionDisabled()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 1.35,
+          ease: 'amOut',
+          transformOrigin: 'left center',
+          scrollTrigger: { trigger: el, start: 'top 95%', once: true },
+        },
+      );
+    }, el);
+    return () => ctx.revert();
+  }, []);
+
   return (
     <div
       ref={ref}
       aria-hidden="true"
-      className={`l-line-draw ${inView ? 'is-in' : ''} ${tone === 'dark' ? 'bg-white/15' : 'bg-line'} ${className}`.trim()}
+      className={`l-line-draw ${tone === 'dark' ? 'bg-white/15' : 'bg-line'} ${className}`.trim()}
     />
   );
 }
 
 /**
- * Bold expressive Signal Red SVG ribbon that draws smoothly behind section
- * display typography as the user scrolls (inspired by lusion.co Bold Ideas ribbon).
+ * Bold Signal Red ribbon that draws behind display typography, scrubbed by scroll.
  */
 export function ScrollRibbon({ className = '' }: { className?: string }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const path = pathRef.current;
     if (!wrap || !path) return;
 
     const len = path.getTotalLength();
-    path.style.strokeDasharray = String(len);
+    gsap.set(path, { strokeDasharray: len });
 
-    if (prefersReducedMotion()) {
-      path.style.strokeDashoffset = '0';
+    if (isMotionDisabled()) {
+      gsap.set(path, { strokeDashoffset: 0 });
       return;
     }
 
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = wrap.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const p = Math.min(1, Math.max(0, (vh * 0.92 - r.top) / (vh * 0.85)));
-      path.style.strokeDashoffset = String(len * (1 - p));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        path,
+        { strokeDashoffset: len },
+        {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: wrap, start: 'top 92%', end: 'bottom 58%', scrub: 0.7 },
+        },
+      );
+    }, wrap);
+
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -137,9 +181,9 @@ export function ScrollRibbon({ className = '' }: { className?: string }) {
 }
 
 /**
- * Signature Lusion scroll-expanding "PLAY [>] REEL" centerpiece.
- * Scales smoothly from a framed preview up to full showcase width as you scroll,
- * spreading PLAY and REEL outward from the central pill play button.
+ * Scroll-expanding "PLAY [>] REEL" centerpiece, scrubbed by ScrollTrigger:
+ * the frame scales 0.86 → 1 and its clip-path rounds off while the words
+ * spread outward from the central play pill.
  */
 export function ExpandingReel({
   poster,
@@ -156,46 +200,36 @@ export function ExpandingReel({
   const rightWordRef = useRef<HTMLSpanElement>(null);
   const [hovered, setHovered] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const outer = outerRef.current;
     const frame = frameRef.current;
     const leftW = leftWordRef.current;
     const rightW = rightWordRef.current;
     if (!outer || !frame || !leftW || !rightW) return;
+    if (isMotionDisabled()) return;
 
-    if (prefersReducedMotion()) {
-      frame.style.transform = 'scale(1)';
-      return;
-    }
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: outer,
+          start: 'top 94%',
+          end: 'top 24%',
+          scrub: 0.8,
+          invalidateOnRefresh: true,
+        },
+      });
+      tl.fromTo(
+        frame,
+        { scale: 0.86, clipPath: 'inset(0% round 34px)' },
+        { scale: 1, clipPath: 'inset(0% round 20px)', duration: 1 },
+        0,
+      )
+        .fromTo(leftW, { x: 30 }, { x: 0, duration: 1 }, 0)
+        .fromTo(rightW, { x: -30 }, { x: 0, duration: 1 }, 0);
+    }, outer);
 
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = outer.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const p = Math.min(1, Math.max(0, (vh * 0.96 - r.top) / (vh * 0.72)));
-      const eased = 1 - Math.pow(1 - p, 3);
-      const scale = 0.8 + eased * 0.2;
-      const radius = 32 - eased * 12;
-      const spread = (1 - eased) * 30;
-
-      frame.style.transform = `scale(${scale.toFixed(4)})`;
-      frame.style.borderRadius = `${radius.toFixed(1)}px`;
-      leftW.style.transform = `translate3d(${spread.toFixed(1)}px, 0, 0)`;
-      rightW.style.transform = `translate3d(${(-spread).toFixed(1)}px, 0, 0)`;
-    };
-
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
+    return () => ctx.revert();
   }, []);
 
   return (
@@ -207,8 +241,7 @@ export function ExpandingReel({
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
         aria-label="Play Showreel"
-        className="group relative block aspect-video w-full overflow-hidden bg-dark text-white will-change-transform"
-        style={{ borderRadius: '20px' }}
+        className="group relative block aspect-video w-full overflow-hidden rounded-[20px] bg-dark text-white will-change-transform"
       >
         {videoSrc ? (
           <video
@@ -220,7 +253,7 @@ export function ExpandingReel({
             playsInline
             preload="metadata"
             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-brand ${
-              hovered ? 'scale-[1.04]' : 'scale-100'
+              hovered ? 'scale-[1.05]' : 'scale-100'
             }`}
             aria-hidden="true"
           />
@@ -230,7 +263,7 @@ export function ExpandingReel({
             alt=""
             loading="lazy"
             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-brand ${
-              hovered ? 'scale-[1.04]' : 'scale-100'
+              hovered ? 'scale-[1.05]' : 'scale-100'
             }`}
           />
         ) : (
@@ -239,7 +272,7 @@ export function ExpandingReel({
 
         <div
           className={`absolute inset-0 transition-colors duration-500 ease-brand ${
-            hovered ? 'bg-dark/30' : 'bg-dark/45'
+            hovered ? 'bg-dark/25' : 'bg-dark/45'
           }`}
           aria-hidden="true"
         />
