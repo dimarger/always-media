@@ -239,12 +239,6 @@ export default function LogosTab() {
             </div>
           </div>
         </div>
-        {prefs.showcaseCase === 'lower' && (
-          <p className="mb-4 rounded-xl border border-signal/30 bg-signal/5 px-4 py-2.5 text-xs leading-relaxed text-ink-2">
-            Сейчас включён <b>оригинал из showcase</b> со строчной «am» — именно в этом виде его увидит клиент при выборе вариантов
-            #11–15, #29. Для публикации рекомендуем UPPERCASE: геометрия A другая, без ассоциаций с Amazon.
-          </p>
-        )}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{SHOWCASE_LOGOS.map((l) => card(l, true))}</div>
       </div>
 
