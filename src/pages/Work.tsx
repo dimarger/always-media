@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import BrandLogo from '../components/BrandLogo';
+import SiteLogo from '../components/SiteLogo';
 import { LineReveal, MediaReveal } from '../motion/ScrollChoreography';
 import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
 import { useTransitionNavigate } from '../motion/PageTransition';
@@ -39,15 +39,7 @@ export default function Work() {
           <div className="mx-auto max-w-wrap">
             <div className="bg-footage overflow-hidden rounded-[22px] bg-dark px-6 pb-12 pt-16 text-white sm:px-10">
               <div className="flex flex-col items-center text-center">
-                <BrandLogo
-                  id={settings.active_logo}
-                  variants={settings.logo_variants}
-                  version="stop"
-                  uppercase={settings.logo_case === 'upper'}
-                  animation={['intro', 'idle']}
-                  size="clamp(36px, 7.5vw, 110px)"
-                  className="mb-8"
-                />
+                <SiteLogo className="mb-8" style={{ height: 'clamp(56px, 10vw, 132px)', width: 'auto' }} />
                 <LusionButton type="button" variant="light" onClick={goBooking}>
                   {COPY.ctaLabel}
                 </LusionButton>

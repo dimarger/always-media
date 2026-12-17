@@ -6,6 +6,7 @@ import Admin from './pages/Admin';
 import { PageTransitionProvider } from './motion/PageTransition';
 import { ScrollProgressBar } from './motion/ScrollChoreography';
 import SmoothScroll from './motion/SmoothScrollBridge';
+import { LogoRuntime } from './components/SiteLogo';
 
 /** HashRouter + Lenis inertial scroll, page transition curtain and right-edge scroll rail. */
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
       <PageTransitionProvider>
         <SmoothScroll />
         <ScrollProgressBar />
+        <LogoRuntime />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />

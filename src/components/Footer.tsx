@@ -1,4 +1,4 @@
-import WingedLogo from './WingedLogo';
+import SiteLogo from './SiteLogo';
 import { LineReveal } from '../motion/ScrollChoreography';
 import { LusionButton, RollText, ScrambleText, SplitText } from '../motion/TextMotion';
 import { COPY } from '../lib/content';
@@ -22,11 +22,7 @@ export default function Footer({ settings, onBookClick }: { settings: SiteSettin
   return (
     <footer className="bg-dark text-white">
       <section className="mx-auto max-w-wrap px-[22px] pb-24 pt-[130px] text-center">
-        <WingedLogo
-          mode="ambient"
-          tone="dark"
-          className="mx-auto w-[min(84vw,520px)]"
-        />
+        <SiteLogo className="am-footer-logo" />
         <h2 className="mt-6 text-[length:var(--fs-lead)] font-medium text-white/85">
           <SplitText text={COPY.tagline} mode="words" />
         </h2>

@@ -5,7 +5,7 @@ import { gsap } from '../motion/gsap';
 import { isMotionDisabled, MOTION_SKIP_EVENT } from '../motion/useInViewOnce';
 import { COPY } from '../lib/content';
 import { filledUrl, parseVideo, scrollToId } from '../lib/media';
-import AmMark from './AmMark';
+import SiteLogo from './SiteLogo';
 import type { SiteSettings } from '../lib/types';
 
 const sameText = (a: string, b: string) => {
@@ -193,7 +193,7 @@ export default function Hero({ settings }: { settings: SiteSettings; loading?: b
           </svg>
           <span className="am-hero-ring-dash" aria-hidden="true" />
           <span className="am-hero-ring-core">
-            <AmMark size="clamp(26px, 3.6vw, 44px)" tone="light" motion="none" />
+            <SiteLogo mode="mark" className="am-hero-ring-logo" />
           </span>
         </div>
       </div>

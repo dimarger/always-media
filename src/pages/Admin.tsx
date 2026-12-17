@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import BrandLogo from '../components/BrandLogo';
+import SiteLogo from '../components/SiteLogo';
 import Login from '../admin/Login';
 import LeadsTab from '../admin/LeadsTab';
 import ProjectsTab from '../admin/ProjectsTab';
 import PackagesTab from '../admin/PackagesTab';
+import LogosTab from '../admin/LogosTab';
 import SettingsTab from '../admin/SettingsTab';
 import SecurityTab from '../admin/SecurityTab';
 import { Notice } from '../admin/ui';
 import { supabase } from '../lib/supabase';
 
-type Tab = 'leads' | 'projects' | 'packages' | 'settings' | 'security';
+type Tab = 'leads' | 'projects' | 'packages' | 'logos' | 'settings' | 'security';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'leads', label: 'Заявки' },
   { id: 'projects', label: 'Портфолио' },
   { id: 'packages', label: 'Пакеты' },
+  { id: 'logos', label: 'Логотипы' },
   { id: 'settings', label: 'Настройки бренда' },
   { id: 'security', label: 'Security' },
 ];
@@ -96,7 +98,9 @@ export default function Admin() {
       <header className="sticky top-0 z-30 border-b border-line-2 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-4">
-            <a href="#/" title="Открыть сайт"><BrandLogo size={18} animation="hover" /></a>
+            <a href="#/" title="Открыть сайт" aria-label="always.media · открыть сайт">
+              <SiteLogo style={{ height: '22px', width: 'auto' }} />
+            </a>
             <span className="text-sm text-ink-3">админ-панель</span>
           </div>
           <nav className="seg">
@@ -116,7 +120,8 @@ export default function Admin() {
         {tab === 'leads' && <LeadsTab />}
         {tab === 'projects' && <ProjectsTab />}
         {tab === 'packages' && <PackagesTab />}
-        {tab === 'settings' && <SettingsTab />}
+        {tab === 'logos' && <LogosTab />}
+        {tab === 'settings' && <SettingsTab onOpenLogos={() => setTab('logos')} />}
         {tab === 'security' && <SecurityTab />}
       </main>
     </div>

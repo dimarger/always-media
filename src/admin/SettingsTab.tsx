@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import BrandLogo, { LOGO_FONTS, LOGO_IDS, LOGO_MOTIONS, LOGO_VERSIONS, type LogoFontKey, type LogoId, type LogoMotion, type LogoVersion } from '../components/BrandLogo';
 import { normalizeSettings } from '../hooks/useSiteData';
 import { HEBREW_FONTS } from '../lib/content';
 import { parseVideo } from '../lib/media';
@@ -12,13 +11,11 @@ type TextKey =
   | 'hero_title' | 'hero_subtitle' | 'hero_cta_label' | 'onetake_title' | 'onetake_text'
   | 'contact_whatsapp' | 'contact_phone' | 'contact_email' | 'contact_instagram' | 'city';
 
-export default function SettingsTab() {
+export default function SettingsTab({ onOpenLogos }: { onOpenLogos?: () => void }) {
   const [s, setS] = useState<SiteSettings | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [preview, setPreview] = useState<LogoMotion>('lift');
-  const [previewKey, setPreviewKey] = useState(0);
 
   useEffect(() => {
     requireSupabase()
@@ -39,8 +36,6 @@ export default function SettingsTab() {
     setS({ ...s, [k]: v });
   };
   const text = (k: TextKey) => ({ value: s[k], onChange: (e: { target: { value: string } }) => set(k, e.target.value) });
-  const setVariant = (id: LogoId, patch: { version?: LogoVersion; font?: LogoFontKey }) =>
-    set('logo_variants', { ...s.logo_variants, [id]: { ...s.logo_variants[id], ...patch } });
 
   async function save() {
     if (!s) return;
@@ -65,68 +60,20 @@ export default function SettingsTab() {
     <div className="grid gap-6 pb-24">
       <h1 className="text-3xl font-bold tracking-[-.03em]">Настройки бренда</h1>
 
-      {/* ЛОГОТИП */}
-      <Card className="grid gap-6">
-        <div>
-          <h2 className="text-xl font-bold">Активный логотип</h2>
+      {/* ЛОГОТИП → переехал в Logo Switcher */}
+      <Card className="flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-[720px]">
+          <h2 className="text-xl font-bold">Логотип</h2>
           <p className="mt-1 text-sm text-ink-3">
-            В брендбуке логотип определяется версией сигнала (Full stop / i-dot / Propeller) и шрифтом (4 кандидата). Номера 01 / 03 / 06 / 10 в брендбуке
-            не описаны, поэтому для каждого номера ниже задаётся своя пара «версия + шрифт».
+            Логотипы новой ревизии — только заглавные AM / A.M / ALWAYS.MEDIA, без строчной «am» и дуг снизу. Выбор варианта, размер в
+            шапке (Size / Scale) и сдвиг акцента (Accent Offset) теперь во вкладке «Логотипы» (Logo Switcher).
           </p>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {LOGO_IDS.map((id) => {
-            const active = s.active_logo === id;
-            const v = s.logo_variants[id];
-            return (
-              <div key={id} className={`grid gap-3 rounded-card border-2 p-4 transition-colors ${active ? 'border-graphite' : 'border-line-2'}`}>
-                <button type="button" onClick={() => set('active_logo', id)} className="grid h-28 place-items-center rounded-xl bg-light" aria-pressed={active}>
-                  <BrandLogo id={id} variants={s.logo_variants} uppercase={s.logo_case === 'upper'} animation="hover" size={26} />
-                </button>
-                <div className="flex items-center justify-between">
-                  <b className="font-mono-brand">{id}</b>
-                  {active ? <span className="tag">Активный</span> : (
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => set('active_logo', id)}>Сделать активным</button>
-                  )}
-                </div>
-                <select className="input input-sm" value={v.version} onChange={(e) => setVariant(id, { version: e.target.value as LogoVersion })} aria-label={`Версия ${id}`}>
-                  {(Object.keys(LOGO_VERSIONS) as LogoVersion[]).map((k) => <option key={k} value={k}>{LOGO_VERSIONS[k]}</option>)}
-                </select>
-                <select className="input input-sm" value={v.font} onChange={(e) => setVariant(id, { font: e.target.value as LogoFontKey })} aria-label={`Шрифт ${id}`}>
-                  {(Object.keys(LOGO_FONTS) as LogoFontKey[]).map((k) => <option key={k} value={k}>{LOGO_FONTS[k].name}</option>)}
-                </select>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
-          <div className="bg-footage grid h-48 place-items-center rounded-card text-white">
-            <BrandLogo key={previewKey} id={s.active_logo} variants={s.logo_variants} uppercase={s.logo_case === 'upper'} animation="intro" introDelay={300} motion={preview} size={56} />
-          </div>
-          <div className="grid gap-3">
-            <Field label="Превью движения">
-              <div className="seg">
-                {(Object.keys(LOGO_MOTIONS) as LogoMotion[]).map((m) => (
-                  <button key={m} type="button" className={preview === m ? 'on' : ''} onClick={() => { setPreview(m); setPreviewKey((k) => k + 1); }}>
-                    {LOGO_MOTIONS[m]}
-                  </button>
-                ))}
-              </div>
-            </Field>
-            <Field label="Регистр" hint="Брендбук: «Current lean: lowercase»">
-              <div className="seg">
-                <button type="button" className={s.logo_case === 'lower' ? 'on' : ''} onClick={() => set('logo_case', 'lower')}>lowercase</button>
-                <button type="button" className={s.logo_case === 'upper' ? 'on' : ''} onClick={() => set('logo_case', 'upper')}>CAPITALS</button>
-              </div>
-            </Field>
-            <Field label="Шрифт иврита">
-              <select className="input input-sm" value={s.hebrew_font} onChange={(e) => set('hebrew_font', e.target.value as HebrewFont)}>
-                {HEBREW_FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
-              </select>
-            </Field>
-          </div>
-        </div>
+        {onOpenLogos && (
+          <button type="button" className="btn btn-dark btn-sm" onClick={onOpenLogos}>
+            Открыть Logo Switcher
+          </button>
+        )}
       </Card>
 
       {/* HERO */}
@@ -173,6 +120,11 @@ export default function SettingsTab() {
           <Field label="Email"><input className="input input-sm" {...text('contact_email')} /></Field>
           <Field label="Instagram" hint="@handle или ссылка"><input className="input input-sm" {...text('contact_instagram')} /></Field>
           <Field label="Город"><input className="input input-sm" {...text('city')} /></Field>
+          <Field label="Шрифт иврита">
+            <select className="input input-sm" value={s.hebrew_font} onChange={(e) => set('hebrew_font', e.target.value as HebrewFont)}>
+              {HEBREW_FONTS.map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
+          </Field>
         </div>
       </Card>
 

@@ -414,6 +414,44 @@ html.lenis, html.lenis body { height: auto; }
 }
 .am-brand:hover .am-brand-tag { opacity: 0.95; }
 
+/* ---------- Uppercase logo system (AM / ALWAYS.MEDIA · Logo Switcher) ---------- */
+.ulp-svg { display: block; width: auto; height: 32px; flex: none; overflow: visible; }
+/* Accent Offset: сдвиг акцентной точки/вектора (--acc задаётся на корневом <svg>) */
+.ulp-accent {
+  transform: translate(calc(var(--acc, 0) * 0.5px), calc(var(--acc, 0) * -0.3px));
+  transition: transform 0.28s var(--ease);
+}
+.ulp-fav-src { display: none; }
+.am-brand-logo { max-width: min(48vw, 270px); }
+.am-hero-ring-logo { width: 54%; height: auto; max-height: 62%; }
+.am-footer-logo { height: clamp(58px, 9vw, 104px); width: auto; max-width: 100%; margin-inline: auto; }
+.ulp-tile {
+  display: grid; place-items: center; height: 92px; min-width: 0; padding: 8px;
+  border-radius: 14px; overflow: hidden;
+}
+.ulp-tile--dark { background: var(--dark); color: #ffffff; }
+.ulp-tile--light { background: var(--light); color: var(--graphite); border: 1px solid var(--line-2); }
+.ulp-preview { height: 32px; width: auto; max-width: 100%; }
+@media (min-width: 640px) {
+  .ulp-preview { height: 36px; }
+}
+.ulp-range {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin: 10px 0 6px;
+  border-radius: 99px; background: var(--line); outline: none; cursor: pointer;
+}
+.ulp-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--graphite); border: 3px solid #ffffff; box-shadow: 0 2px 8px rgba(14, 17, 22, 0.25);
+  cursor: pointer; transition: transform 0.2s var(--ease), background 0.2s;
+}
+.ulp-range::-webkit-slider-thumb:hover { background: var(--sig); transform: scale(1.08); }
+.ulp-range::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--graphite); border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(14, 17, 22, 0.25); cursor: pointer;
+}
+.ulp-range::-moz-range-track { height: 4px; border-radius: 99px; background: var(--line); }
+.ulp-range:focus-visible { outline: 2px solid var(--graphite); outline-offset: 6px; }
+
 /* ---------- Hero: cinematic film bumper (aerial video + serif title card) ---------- */
 .am-hero { background: #05060b; }
 .am-hero-media video, .am-hero-media img { display: block; }

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import AmMark from './AmMark';
-import BrandLogo from './BrandLogo';
+import SiteLogo from './SiteLogo';
 import { closeOverlays } from './Overlay';
 import { LusionButton, RollText } from '../motion/TextMotion';
 import { useTransitionNavigate } from '../motion/PageTransition';
 import { COPY } from '../lib/content';
+import { getLogo } from '../lib/logos';
+import { useLogoPrefs } from '../lib/logoPrefs';
 import { scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
 
@@ -32,10 +33,13 @@ interface Props {
   back?: boolean;
 }
 
-export default function Header({ settings, links = HOME_LINKS, onCtaClick, back = false }: Props) {
+export default function Header({ links = HOME_LINKS, onCtaClick, back = false }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const { goTo, siteReady } = useTransitionNavigate();
   const { pathname } = useLocation();
+  const prefs = useLogoPrefs();
+  const activeLogo = getLogo(prefs.id);
+  const headerLogoH = (activeLogo.headerHeight * prefs.scale) / 100;
   // Transparent, white-on-dark header while it floats over the hero stage;
   // snaps to the light editorial bar as soon as the page scrolls.
   const overHero = pathname === '/' && !scrolled && siteReady;
@@ -101,21 +105,9 @@ export default function Header({ settings, links = HOME_LINKS, onCtaClick, back 
             title="Home"
             className="am-brand l-roll-host group flex shrink-0 items-center gap-2.5 text-current sm:gap-3"
           >
-            <span className="am-brand-mark" aria-hidden="true">
-              <AmMark size="clamp(24px, 5vw, 34px)" tone={overHero ? 'light' : 'dark'} motion="none" />
-            </span>
-            <span className="flex flex-col items-start">
-              <BrandLogo
-                id={settings.active_logo}
-                variants={settings.logo_variants}
-                version="stop"
-                uppercase={settings.logo_case === 'upper'}
-                animation="none"
-                size={back ? 'clamp(14px, 3.8vw, 17px)' : 'clamp(15px, 4.3vw, 17px)'}
-              />
-              <span className="hidden sm:block">
-                <RollText text={COPY.headerTag} className="am-brand-tag mt-[6px]" />
-              </span>
+            <SiteLogo className="am-brand-logo" style={{ height: `${headerLogoH.toFixed(1)}px` }} />
+            <span className="hidden sm:inline-block">
+              <RollText text={COPY.headerTag} className="am-brand-tag" />
             </span>
           </button>
           {back && (

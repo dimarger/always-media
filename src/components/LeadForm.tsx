@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import BrandLogo from './BrandLogo';
+import SiteLogo from './SiteLogo';
 import Reveal from './Reveal';
 import { LineReveal, MediaReveal } from '../motion/ScrollChoreography';
 import { LusionButton, ScrambleText, SplitText } from '../motion/TextMotion';
@@ -120,13 +120,7 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
               <div className="grid overflow-hidden rounded-[20px] border border-line bg-white md:grid-cols-[1fr_156px]">
                 <div className="grid gap-8 px-8 py-9">
                   <div className="flex items-center justify-between">
-                    <BrandLogo
-                      id={settings.active_logo}
-                      variants={settings.logo_variants}
-                      version="stop"
-                      uppercase={settings.logo_case === 'upper'}
-                      size={19}
-                    />
+                    <SiteLogo style={{ height: '20px', width: 'auto' }} />
                     <span className="bp-small">{COPY.pass.label}</span>
                   </div>
                   <div className="flex items-center gap-5">
