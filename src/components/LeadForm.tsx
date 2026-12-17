@@ -120,7 +120,7 @@ export default function LeadForm({ settings, packages, plan, onPlanChange, toast
               <div className="grid overflow-hidden rounded-[20px] border border-line bg-white md:grid-cols-[1fr_156px]">
                 <div className="grid gap-8 px-8 py-9">
                   <div className="flex items-center justify-between">
-                    <SiteLogo style={{ height: '20px', width: 'auto' }} />
+                    <SiteLogo mode="auto" style={{ height: '20px', width: 'auto' }} />
                     <span className="bp-small">{COPY.pass.label}</span>
                   </div>
                   <div className="flex items-center gap-5">

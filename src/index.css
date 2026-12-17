@@ -424,6 +424,7 @@ html.lenis, html.lenis body { height: auto; }
 .ulp-fav-src { display: none; }
 .am-brand-logo { max-width: min(48vw, 270px); }
 .am-hero-ring-logo { width: 54%; height: auto; max-height: 62%; }
+.am-hero-ring-logo[data-logo-group="showcase"] { width: 68%; }
 .am-footer-logo { height: clamp(58px, 9vw, 104px); width: auto; max-width: 100%; margin-inline: auto; }
 .ulp-tile {
   display: grid; place-items: center; height: 92px; min-width: 0; padding: 8px;

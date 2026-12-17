@@ -99,7 +99,7 @@ export default function Admin() {
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-6 py-3">
           <div className="flex items-center gap-4">
             <a href="#/" title="Открыть сайт" aria-label="always.media · открыть сайт">
-              <SiteLogo style={{ height: '22px', width: 'auto' }} />
+              <SiteLogo mode="auto" style={{ height: '22px', width: 'auto' }} />
             </a>
             <span className="text-sm text-ink-3">админ-панель</span>
           </div>

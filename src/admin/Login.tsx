@@ -26,7 +26,7 @@ export default function Login() {
   return (
     <div className="grid min-h-screen place-items-center bg-light px-4">
       <form onSubmit={submit} className="w-full max-w-[400px] rounded-panel bg-white p-10 shadow-[0_20px_60px_rgba(14,17,22,.08)]">
-        <SiteLogo style={{ height: '26px', width: 'auto' }} />
+        <SiteLogo mode="auto" style={{ height: '26px', width: 'auto' }} />
         <h1 className="mt-8 text-2xl font-bold tracking-[-.03em]">Вход в админ-панель</h1>
         <div className="mt-6 grid gap-3">
           <input className="input" type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />

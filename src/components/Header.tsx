@@ -5,7 +5,7 @@ import { closeOverlays } from './Overlay';
 import { LusionButton, RollText } from '../motion/TextMotion';
 import { useTransitionNavigate } from '../motion/PageTransition';
 import { COPY } from '../lib/content';
-import { getLogo } from '../lib/logos';
+import { getLogo } from '../lib/allLogos';
 import { useLogoPrefs } from '../lib/logoPrefs';
 import { scrollToId } from '../lib/media';
 import type { SiteSettings } from '../lib/types';
@@ -105,7 +105,7 @@ export default function Header({ links = HOME_LINKS, onCtaClick, back = false }:
             title="Home"
             className="am-brand l-roll-host group flex shrink-0 items-center gap-2.5 text-current sm:gap-3"
           >
-            <SiteLogo className="am-brand-logo" style={{ height: `${headerLogoH.toFixed(1)}px` }} />
+            <SiteLogo mode="auto" className="am-brand-logo" style={{ height: `${headerLogoH.toFixed(1)}px` }} />
             <span className="hidden sm:inline-block">
               <RollText text={COPY.headerTag} className="am-brand-tag" />
             </span>

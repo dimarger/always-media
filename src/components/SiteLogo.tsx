@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, type CSSProperties } from 'react';
-import { getLogo } from '../lib/logos';
-import { useLogoPrefs } from '../lib/logoPrefs';
+import { getLogo } from '../lib/allLogos';
+import { useLogoPrefs, type ShowcaseCase } from '../lib/logoPrefs';
 
 export interface SiteLogoProps {
   /** Переопределить вариант (превью в админке). По умолчанию — выбранный в Logo Switcher. */
   logoId?: string;
-  /** full — полный логотип, mark — компактный знак (кольцо в hero, favicon). */
-  mode?: 'full' | 'mark';
+  /** full — полный логотип, mark — компактный знак, auto — mark для showcase-композиций, иначе full. */
+  mode?: 'full' | 'mark' | 'auto';
+  /** Для showcase-вариантов: upper (заглавные AM) или lower (оригинал из showcase). */
+  caseMode?: ShowcaseCase;
   /** Переопределить сдвиг акцента (превью в админке). */
   accent?: number;
   className?: string;
@@ -14,26 +16,37 @@ export interface SiteLogoProps {
 }
 
 /**
- * Новый логотип always.media (AM / ALWAYS.MEDIA, только заглавные).
+ * Логотип always.media: новая ревизия (AM / ALWAYS.MEDIA, 01–08) и 6 вариантов
+ * из top20_logo_showcase.html (11–15, 29) с переключением UPPERCASE / lowercase.
  * Мгновенно реагирует на выбор в админке (localStorage → useSyncExternalStore).
  */
-export default function SiteLogo({ logoId, mode = 'full', accent, className = '', style }: SiteLogoProps) {
+export default function SiteLogo({ logoId, mode = 'full', caseMode, accent, className = '', style }: SiteLogoProps) {
   const prefs = useLogoPrefs();
   const logo = getLogo(logoId ?? prefs.id);
   const acc = accent ?? prefs.accent;
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const resolvedMode = mode === 'auto' ? (logo.group === 'showcase' ? 'mark' : 'full') : mode;
+  const isShowcase = logo.group === 'showcase' && !!logo.renderOriginal;
+  const lower = isShowcase && (caseMode ?? prefs.showcaseCase) === 'lower';
+  const content =
+    resolvedMode === 'mark'
+      ? (lower ? logo.renderMarkOriginal! : logo.renderMark)(uid)
+      : (lower ? logo.renderOriginal! : logo.render)(uid);
   return (
     <svg
       className={`ulp-svg ${className}`.trim()}
-      viewBox={mode === 'mark' ? logo.markViewBox : logo.viewBox}
+      viewBox={resolvedMode === 'mark' ? logo.markViewBox : logo.viewBox}
       role="img"
-      aria-label={`always.media — ${logo.name}`}
+      aria-label={`always.media — ${isShowcase ? `Showcase #${logo.showcaseNum}, ` : ''}${logo.name}${isShowcase ? ` (${lower ? 'lowercase original' : 'UPPERCASE'})` : ''}`}
       focusable="false"
       data-logo-variant={logo.id}
+      data-logo-group={logo.group ?? 'caps'}
+      data-logo-mode={resolvedMode}
+      data-logo-case={isShowcase ? (lower ? 'lower' : 'upper') : undefined}
       style={{ '--acc': acc, ...style } as CSSProperties}
     >
-      {mode === 'mark' ? logo.renderMark(uid) : logo.render(uid)}
+      {content}
     </svg>
   );
 }
@@ -57,7 +70,7 @@ export function LogoRuntime() {
     const ty = (64 - vh * k) / 2 - vy * k;
 
     const clone = src.cloneNode(true) as SVGSVGElement;
-    ['class', 'role', 'aria-label', 'data-logo-variant', 'style'].forEach((a) => clone.removeAttribute(a));
+    ['class', 'role', 'aria-label', 'data-logo-variant', 'data-logo-group', 'data-logo-mode', 'data-logo-case', 'style'].forEach((a) => clone.removeAttribute(a));
     const inner = new XMLSerializer()
       .serializeToString(clone)
       .replace(/^<svg[^>]*>/, '')
@@ -81,7 +94,7 @@ export function LogoRuntime() {
     }
     link.type = 'image/svg+xml';
     link.href = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
-  }, [prefs.id, prefs.accent]);
+  }, [prefs.id, prefs.accent, prefs.showcaseCase]);
 
   return (
     <div ref={hostRef} className="ulp-fav-src" aria-hidden="true">

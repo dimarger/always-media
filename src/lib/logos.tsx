@@ -23,7 +23,7 @@ const FONT = "Inter, 'Helvetica Neue', Arial, sans-serif";
 
 export interface LogoDef {
   id: string;
-  /** Номер для карточки и чата: «вариант №3». */
+  /** Номер для карточки и чата: «вариант №3» (у showcase — оригинальный номер 11…29). */
   num: number;
   name: string;
   ru: string;
@@ -33,6 +33,13 @@ export interface LogoDef {
   headerHeight: number;
   render: (uid: string) => ReactNode;
   renderMark: (uid: string) => ReactNode;
+  /** 'caps' — новые варианты 01–08; 'showcase' — отобранные из top20_logo_showcase.html. */
+  group?: 'caps' | 'showcase';
+  /** Оригинальный номер из showcase (11, 12, 13, 14, 15, 29). */
+  showcaseNum?: number;
+  /** Оригинальная версия со строчной «am» — для тумблера UPPERCASE / lowercase. */
+  renderOriginal?: (uid: string) => ReactNode;
+  renderMarkOriginal?: (uid: string) => ReactNode;
 }
 
 /* ------------------------------------------------------------------ */
